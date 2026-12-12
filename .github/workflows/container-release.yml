@@ -1,6 +1,9 @@
 # Builds and publishes the Tickarr image to ghcr.io when a version tag is pushed.
 #   stable: v1.2.3          -> :v1.2.3, :v1.2, :latest
 #   beta:   v1.2.3-beta.1   -> :v1.2.3-beta.1, :beta
+#
+# Shell steps only, no third-party actions: the organisation only allows its
+# own actions, and nothing outside this repository gets the packages:write token.
 
 name: Release Tickarr Image
 
@@ -9,11 +12,6 @@ on:
     tags:
       - "v[0-9]+.[0-9]+.[0-9]+"
       - "v[0-9]+.[0-9]+.[0-9]+-beta.[0-9]+"
-
-env:
-  image: ghcr.io/${{ github.repository }}
-  is_stable: ${{ !contains(github.ref_name, '-') }}
-  is_prerelease: ${{ contains(github.ref_name, '-') }}
 
 jobs:
   release-image:
@@ -24,41 +22,37 @@ jobs:
       packages: write
 
     steps:
-      - name: Checkout
-        uses: actions/checkout@v7.0.0
+      - name: Check out the tagged commit
+        run: |
+          git init -q .
+          git fetch -q --depth 1 "https://github.com/${GITHUB_REPOSITORY}.git" "${GITHUB_SHA}"
+          git checkout -q FETCH_HEAD
 
-      - name: Set up QEMU
-        uses: docker/setup-qemu-action@v4.2.0
-
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v4.2.0
+      - name: Set up QEMU and a multi-platform builder
+        run: |
+          docker run --privileged --rm tonistiigi/binfmt --install arm64
+          docker buildx create --use --name tickarr
 
       - name: Log in to GitHub Container Registry
-        uses: docker/login-action@v4.4.0
-        with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Extract metadata (tags, labels)
-        id: meta
-        uses: docker/metadata-action@v6.2.0
-        with:
-          images: ${{ env.image }}
-          flavor: |
-            latest=false
-          tags: |
-            type=semver,pattern={{raw}}
-            type=semver,pattern=v{{major}}.{{minor}},enable=${{ env.is_stable }}
-            type=raw,value=latest,enable=${{ env.is_stable }}
-            type=raw,value=beta,enable=${{ env.is_prerelease }}
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: echo "${TOKEN}" | docker login ghcr.io -u "${GITHUB_ACTOR}" --password-stdin
 
       - name: Build and push
-        uses: docker/build-push-action@v7.3.0
-        with:
-          context: .
-          file: ./Dockerfile
-          platforms: linux/amd64,linux/arm64
-          push: true
-          tags: ${{ steps.meta.outputs.tags }}
-          labels: ${{ steps.meta.outputs.labels }}
+        run: |
+          image="ghcr.io/${GITHUB_REPOSITORY,,}"
+          version="${GITHUB_REF_NAME}"
+          tags=(-t "${image}:${version}")
+          if [[ "${version}" == *-* ]]; then
+            tags+=(-t "${image}:beta")
+          else
+            tags+=(-t "${image}:${version%.*}" -t "${image}:latest")
+          fi
+          docker buildx build . --push \
+            --platform linux/amd64,linux/arm64 \
+            "${tags[@]}" \
+            --label "org.opencontainers.image.source=https://github.com/${GITHUB_REPOSITORY}" \
+            --label "org.opencontainers.image.version=${version}" \
+            --label "org.opencontainers.image.revision=${GITHUB_SHA}" \
+            --label "org.opencontainers.image.licenses=GPL-3.0" \
+            --label "org.opencontainers.image.title=Tickarr"
