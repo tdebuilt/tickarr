@@ -3,6 +3,7 @@
 	import type { DropDownItem, TMDBRegions } from "@/types";
 	import Error from "./Error.svelte";
 	import { req } from "./util/api";
+	import { t } from "@/lib/i18n";
 
 	interface Props {
 		selectedCountry?: string;
@@ -33,7 +34,7 @@
 
 {#await getCountries() then}
 	<DropDown
-		placeholder="Select a country"
+		placeholder={t("misc.region.select")}
 		bind:active={selectedCountry}
 		options={mappedCountries}
 		onChange={() => onChange(selectedCountry)}
@@ -41,5 +42,5 @@
 		{disabled}
 	/>
 {:catch err}
-	<Error error={err} pretty="Failed to load countries!" />
+	<Error error={err} pretty={t("misc.region.failed")} />
 {/await}

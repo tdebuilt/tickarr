@@ -7,14 +7,11 @@
 		RatingSystem,
 		type Icon as IconT,
 	} from "@/types";
-	import {
-		getOrdinalSuffix,
-		monthsShort,
-		watchedStatuses,
-	} from "../util/helpers";
+	import { shortDate, watchedStatuses } from "../util/helpers";
 	import Icon from "../Icon.svelte";
 	import { toShowableRating, toWhichThumb } from "../rating/helpers";
 	import type { PosterExtraDetails } from "./lib";
+	import { t } from "@/lib/i18n";
 
 	let {
 		rating,
@@ -32,15 +29,14 @@
 
 	function formatDate(e: number) {
 		if (!e) {
-			return "Unknown";
+			return t("common.unknown");
 		}
 		const d = new Date(e);
 		const now = new Date(Date.now());
-		const year =
-			d.getFullYear() == now.getFullYear()
-				? ""
-				: `'${String(d.getFullYear()).substring(2, 4)}`;
-		return `${d.getDate()}${getOrdinalSuffix(d.getDate())} ${monthsShort[d.getMonth()]} ${year}`;
+		return shortDate(
+			d,
+			d.getFullYear() == now.getFullYear() ? "none" : "short",
+		);
 	}
 
 	function mediaTypeIcon(type: MediaTypeE): IconT {
@@ -65,28 +61,28 @@
     -->
 		{#if media.type && store.wlDetailedView.includes("type")}
 			{@const ty = getContentTypeFromMedia(media)}
-			<span style:font-variant="small-caps" title="type">
+			<span style:font-variant="small-caps" title={t("misc.poster.type")}>
 				<i><Icon i={mediaTypeIcon(media.type)} /></i>
 				<span>
-					{ty === "tv" ? "show" : ty}
+					{ty ? t(`misc.poster.types.${ty}`) : ""}
 				</span>
 			</span>
 		{/if}{#if dateAdded && store.wlDetailedView.includes("dateAdded")}
-			<span title="Date added to watch list">
+			<span title={t("misc.poster.dateAdded")}>
 				<i><Icon i="calendar" /></i>
 				<span>
 					{formatDate(Date.parse(dateAdded))}
 				</span>
 			</span>
 		{/if}{#if dateModified && store.wlDetailedView.includes("dateModified")}
-			<span title="Date last modified">
+			<span title={t("misc.poster.dateModified")}>
 				<i><Icon i="pencil" wh={15} /></i>
 				<span>
 					{formatDate(Date.parse(dateModified))}
 				</span>
 			</span>
 		{/if}{#if lastWatched && store.wlDetailedView.includes("lastWatched")}
-			<span title="Latest season watched">
+			<span title={t("misc.poster.latestSeason")}>
 				<i><Icon i="play" wh={15} /></i>
 				<span>{lastWatched}</span>
 			</span>
@@ -95,7 +91,7 @@
 				 'statusRating' for just rating, splitting status to its own.
 				 This is probably moving from localStorage to server soon so no
 				 point wasting time setting up ls migrations. -->
-			<span class="rating" title="Rating">
+			<span class="rating" title={t("misc.poster.rating")}>
 				{#if !isUsingThumbs}
 					<i><Icon i="star" /></i>
 				{/if}
@@ -119,20 +115,20 @@
 				</span>
 			</span>
 		{/if}{#if store.wlDetailedView.includes("status")}
-			<span title="Status">
+			<span title={t("misc.poster.status")}>
 				{#if status}
 					<i><Icon i={watchedStatuses[status]} wh={15} /></i>
 				{/if}
 			</span>
 		{/if}{#if media.releaseDate && store.wlDetailedView.includes("mediaReleaseDate")}
-			<span title="media release date">
+			<span title={t("misc.poster.mediaReleaseDate")}>
 				<i><Icon i="film" wh={15} /></i>
 				<span>
 					{formatDate(Date.parse(media.releaseDate))}
 				</span>
 			</span>
 		{/if}{#if media.rating && store.wlDetailedView.includes("mediaRating")}
-			<span title="media rating">
+			<span title={t("misc.poster.mediaRating")}>
 				<i style:color="gold"><Icon i="star" /></i>
 				<span>
 					{Math.round(media.rating > 10 ? media.rating : media.rating * 10) /

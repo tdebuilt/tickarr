@@ -297,7 +297,7 @@ func (s *Service) allEpisodesCompletedForSeason(
 	tmdbIdStr := strconv.Itoa(tmdbID)
 	seasonNumStr := strconv.Itoa(seasonNum)
 
-	seasonDetails, err := s.tmdb.SeasonDetails(tmdbIdStr, seasonNumStr)
+	seasonDetails, err := s.tmdb.SeasonDetails(tmdbIdStr, seasonNumStr, "en")
 	if err != nil {
 		slog.Error("allEpisodesCompletedForSeason: Failed to get season details!",
 			"error", err)

@@ -4,6 +4,7 @@
 	import { RatingSystem } from "@/types";
 	import Icon from "../Icon.svelte";
 	import { toShowableRating, toWhichThumb } from "../rating/helpers";
+	import { t } from "@/lib/i18n";
 
 	interface Props {
 		rating?: number | undefined;
@@ -91,9 +92,9 @@
 			<!-- eslint-disable-next-line svelte/no-useless-mustaches -->
 			{""}
 		{:else if disableInteraction}
-			Unrated
+			{t("misc.poster.unrated")}
 		{:else}
-			Rate
+			{t("misc.poster.rate")}
 		{/if}
 	</span>
 

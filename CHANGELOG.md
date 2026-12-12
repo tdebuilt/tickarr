@@ -1,3 +1,15 @@
+# Tickarr [1.0.0] - 2026-12-12
+
+First release of Tickarr, a fork of Watcharr 4.5.1 (upstream entries follow below).
+
+## Added
+
+- Mobile interface at `/m`: list, search, browse, airing schedule, show, movie and person pages, imports.
+- English and French translations of the whole interface and the handbook; TMDB titles and overviews in
+  the user's language.
+- Optional automatic sync from Plex and Silo (`docs/sync.md`).
+- New name and icon.
+
 # [Unreleased]
 
 These changes are awaiting release:

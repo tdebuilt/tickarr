@@ -5,6 +5,7 @@
 	import { notify } from "@/lib/util/notify";
 	import { store } from "@/store.svelte";
 	import { UserPermission } from "@/types";
+	import { t } from "@/lib/i18n";
 
 	let page = $state(0);
 	let adminToken: string | undefined = $state();
@@ -17,7 +18,7 @@
 			})
 			.catch((err) => {
 				console.error("Failed to generate admin token", err);
-				notify({ type: "error", text: "Failed to generate a token" });
+				notify({ type: "error", text: t("server.requestAdmin.generateFailed") });
 			});
 	}
 
@@ -29,7 +30,7 @@
 		req
 			.post("/auth/admin_token", { token: adminToken })
 			.then(() => {
-				notify({ type: "success", text: "You now have admin!" });
+				notify({ type: "success", text: t("server.requestAdmin.success") });
 				if (store.userInfo) {
 					store.userInfo.permissions = UserPermission.PERM_ADMIN;
 				}
@@ -37,24 +38,27 @@
 			})
 			.catch((err) => {
 				console.error("Failed to use admin token", err);
-				notify({ type: "error", text: "Failed to use admin token!" });
+				notify({ type: "error", text: t("server.requestAdmin.useFailed") });
 			});
 	}
 </script>
 
 <div class="content">
 	<div class="inner">
-		<h2>Request Admin</h2>
+		<h2>{t("server.requestAdmin.title")}</h2>
 
 		{#if page == 0}
-			<button onclick={generateAdminToken}>Request</button>
+			<button onclick={generateAdminToken}
+				>{t("server.requestAdmin.request")}</button
+			>
 		{:else if page == 1}
 			<p>
-				Check your sever log to retrieve your token. Once you have it type it
-				down below.
+				{t("server.requestAdmin.checkLog")}
 			</p>
-			<input bind:value={adminToken} type="text" placeholder="Admin Token" />
-			<button onclick={useAdminToken}>Check Token</button>
+			<input bind:value={adminToken} type="text" placeholder={t("server.requestAdmin.tokenPlaceholder")} />
+			<button onclick={useAdminToken}
+				>{t("server.requestAdmin.checkToken")}</button
+			>
 		{/if}
 	</div>
 </div>

@@ -1,6 +1,7 @@
 <script lang="ts">
 	import Modal from "../Modal.svelte";
 	import type { Signal } from "../util/signal";
+	import { t } from "@/lib/i18n";
 
 	interface Props {
 		onDecision: Signal<boolean>;
@@ -10,15 +11,17 @@
 </script>
 
 <Modal
-	title="Count as Whole Play"
-	desc="Do you want to increment the Plays for this media by one?"
+	title={t("misc.countPlay.title")}
+	desc={t("misc.countPlay.desc")}
 	maxWidth="450px"
 >
 	<div class="button-row">
 		<button class="danger" onclick={() => onDecision.fire(false)}>
-			No, Don't Count
+			{t("misc.countPlay.no")}
 		</button>
-		<button onclick={() => onDecision.fire(true)}>Yes, Count as Play</button>
+		<button onclick={() => onDecision.fire(true)}>
+			{t("misc.countPlay.yes")}
+		</button>
 	</div>
 </Modal>
 

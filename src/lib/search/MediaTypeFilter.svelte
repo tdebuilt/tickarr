@@ -1,6 +1,7 @@
 <script lang="ts">
 	import Icon from "../Icon.svelte";
 	import { store } from "@/store.svelte";
+	import { t } from "@/lib/i18n";
 
 	type FilterType = "movie" | "show" | "game" | "person";
 
@@ -19,14 +20,14 @@
 		data-active={active === "movie"}
 		onclick={() => onChange("movie")}
 	>
-		<Icon i="film" wh={20} /> Movies
+		<Icon i="film" wh={20} /> {t("misc.mediaType.movies")}
 	</button>
 	<button
 		class="plain"
 		data-active={active === "show"}
 		onclick={() => onChange("show")}
 	>
-		<Icon i="tv" wh={20} /> TV Shows
+		<Icon i="tv" wh={20} /> {t("misc.mediaType.shows")}
 	</button>
 	{#if store.serverFeatures?.games}
 		<button
@@ -34,7 +35,7 @@
 			data-active={active === "game"}
 			onclick={() => onChange("game")}
 		>
-			<Icon i="gamepad" wh={20} /> Games
+			<Icon i="gamepad" wh={20} /> {t("misc.mediaType.games")}
 		</button>
 	{/if}
 	<button
@@ -42,7 +43,7 @@
 		data-active={active === "person"}
 		onclick={() => onChange("person")}
 	>
-		<Icon i="people-nocircle" wh={20} /> People
+		<Icon i="people-nocircle" wh={20} /> {t("misc.mediaType.people")}
 	</button>
 </div>
 

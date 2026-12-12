@@ -1,4 +1,5 @@
 <script lang="ts">
+	import MobileNav from "@/lib/m/MobileNav.svelte";
 	import { afterNavigate, goto } from "$app/navigation";
 	import { resolve } from "$app/paths";
 	import { page } from "$app/state";
@@ -17,6 +18,7 @@
 	} from "@/types";
 	import { onMount } from "svelte";
 	import { SvelteURLSearchParams } from "svelte/reactivity";
+	import { t } from "@/lib/i18n";
 	import HandbookModal from "@/lib/handbook/HandbookModal.svelte";
 	import Buttons from "@/lib/nav/Buttons.svelte";
 
@@ -239,13 +241,22 @@
 			);
 		}
 	});
+
+	/**
+	 * The classic list is the only screen that can sort, filter and tag, and all
+	 * three controls live in this bar - hiding it everywhere left ?classic=1 as a
+	 * shell. It comes back on that one URL until the mobile list covers them.
+	 */
+	let classicList = $derived(page.url?.searchParams.has("classic") ?? false);
 </script>
 
-<nav bind:this={navEl}>
+<MobileNav />
+
+<nav bind:this={navEl} class:hidden-by-mobile-nav={!classicList}>
 	<div class="wrapper">
 		<div class="left-side">
 			<a href={resolve("/")}>
-				<span class="large">Watcharr</span>
+				<span class="large">Tickarr</span>
 				<span class="small">W</span>
 			</a>
 		</div>
@@ -253,7 +264,7 @@
 			<input
 				bind:this={mainSearchEl}
 				type="text"
-				placeholder="Search"
+				placeholder={t("nav.search")}
 				bind:value={store.searchQuery}
 				onkeydown={searchBarKeyDown}
 			/>
@@ -266,7 +277,7 @@
 	<input
 		class="small"
 		type="text"
-		placeholder="Search"
+		placeholder={t("nav.search")}
 		bind:value={store.searchQuery}
 		onkeydown={searchBarKeyDown}
 	/>
@@ -278,7 +289,7 @@
 	{@render children?.()}
 {:catch err}
 	<Error
-		pretty="Couldn't fetch app data!"
+		pretty={t("misc.failedAppData")}
 		error={err}
 		onRetry={() => {
 			location.reload();
@@ -291,6 +302,18 @@
 {/if}
 
 <style lang="scss">
+	/* The bottom bar replaces this one. Hidden, not removed: the classic list
+	   still binds its sort and filter controls here, and keeping the markup
+	   keeps upstream rebases small. */
+	nav.hidden-by-mobile-nav {
+		display: none;
+	}
+
+	/* The bottom bar is fixed, so every page needs room under it. */
+	:global(body) {
+		padding-bottom: 72px;
+	}
+
 	nav {
 		display: flex;
 		flex-flow: column;

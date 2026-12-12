@@ -5,6 +5,8 @@ import {
 	type TokenClaims,
 	type WatchedStatus,
 } from "@/types";
+import { t, type TranslationKey } from "@/lib/i18n";
+import { store } from "@/store.svelte";
 
 export const watchedStatuses: {
 	[key in WatchedStatus]: Icon;
@@ -51,6 +53,7 @@ export function isTouch() {
 }
 
 /**
+ * it should be possible to delete it
  * Turns a WatchedStatus into readable and context aware text.
  * Watched statuses can be used normally for movies/tv, but
  * for games, we want to transform the status to make more sense.
@@ -65,17 +68,11 @@ export function isTouch() {
  * @param isForGame If this status is being displayed for a game or not.
  */
 export function toUnderstandableStatus(s: WatchedStatus, isForGame: boolean) {
-	if (isForGame) {
-		if (s === "FINISHED") {
-			return "played";
-		} else if (s === "WATCHING") {
-			return "playing";
-		}
-	}
-	if (s === "HOLD") {
-		return "on hold";
-	}
-	return s?.toLowerCase();
+	if (!s) return "";
+	let key = s.toLowerCase();
+	if (isForGame && s === "FINISHED") key = "played";
+	else if (isForGame && s === "WATCHING") key = "playing";
+	return t(`status.${key}` as TranslationKey);
 }
 
 /**
@@ -213,21 +210,52 @@ export function msToAmountsOfTime(ms: number) {
 	return { days, hours, minutes, seconds };
 }
 
+/**
+ * Short date: "5th Sept '24" in English (the original format), the user's
+ * language otherwise ("5 sept. 24" in French).
+ * @param year "full", "short" ('24) or "none".
+ */
+/** BCP 47 locale of the user's language, for toLocale*String calls. */
+export function localeOf(): string {
+	const lang = store.userSettings?.language ?? "en";
+	return lang === "en" ? "en-US" : lang;
+}
+
+export function shortDate(d: Date, year: "full" | "short" | "none"): string {
+	const lang = store.userSettings?.language ?? "en";
+	if (lang === "en") {
+		const y =
+			year === "full"
+				? ` ${d.getFullYear()}`
+				: year === "short"
+					? ` '${String(d.getFullYear()).substring(2, 4)}`
+					: "";
+		return `${d.getDate()}${getOrdinalSuffix(d.getDate())} ${monthsShort[d.getMonth()]}${y}`;
+	}
+	return d.toLocaleDateString(lang, {
+		day: "numeric",
+		month: "short",
+		...(year === "none"
+			? {}
+			: { year: year === "full" ? "numeric" : "2-digit" }),
+	});
+}
+
 /** I'm no warden of time, this is as relative as it's getting. */
 export function toRelativeDate(d: Date): string {
 	if (!d) {
-		return "Unknown";
+		return t("common.unknown");
 	}
 	const dn = new Date(Date.now());
 	if (d.getFullYear() === dn.getFullYear()) {
 		if (d.getMonth() === dn.getMonth()) {
 			if (d.getDate() === dn.getDate()) {
-				return "Today";
+				return t("dates.today");
 			}
 		}
-		return `${d.getDate()}${getOrdinalSuffix(d.getDate())} ${monthsShort[d.getMonth()]}`;
+		return shortDate(d, "none");
 	}
-	return `${d.getDate()}${getOrdinalSuffix(d.getDate())} ${monthsShort[d.getMonth()]} ${d.getFullYear()}`;
+	return shortDate(d, "full");
 }
 
 /**
@@ -240,15 +268,15 @@ export function toRelativeTime(s: number) {
 	const mins = totalMinutes % 60;
 	const secs = Math.floor(s % 60);
 	if (hours > 0) {
-		return `${hours} hours`;
+		return t("dates.hours", { n: hours });
 	}
 	if (mins > 0) {
-		return `${mins} minutes`;
+		return t("dates.minutes", { n: mins });
 	}
 	if (secs > 0) {
-		return `${secs} seconds`;
+		return t("dates.seconds", { n: secs });
 	}
-	return "now";
+	return t("dates.now");
 }
 
 /**

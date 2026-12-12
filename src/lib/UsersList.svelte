@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { resolve } from "$app/paths";
 	import type { PublicUser } from "@/types";
+	import { t } from "@/lib/i18n";
 
 	interface Props {
 		users: PublicUser[];
@@ -10,7 +11,7 @@
 </script>
 
 <div>
-	<h2>Users</h2>
+	<h2>{t("server.users.list")}</h2>
 	<ul>
 		{#each users as user (user.id)}
 			<li title={user.username}>

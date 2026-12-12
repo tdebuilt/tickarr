@@ -16,6 +16,7 @@
 	import Poster from "@/lib/poster/Poster.svelte";
 	import Error from "@/lib/Error.svelte";
 	import { afterNavigate } from "$app/navigation";
+	import { t } from "@/lib/i18n";
 	import RefinePageTitle from "@/lib/watched/refine/RefinePageTitle.svelte";
 
 	let meta = $derived.by(() => {
@@ -141,7 +142,7 @@
 </script>
 
 <svelte:head>
-	<title>{meta.username}'s Watched List</title>
+	<title>{t("misc.list.pageTitle", { username: meta.username ?? "" })}</title>
 </svelte:head>
 
 <div class="content">
@@ -156,7 +157,9 @@
 					class="plain"
 					disabled={followBtnDisabled}
 					onclick={follow}
-					use:tooltip={{ text: isFollowing ? "Unfollow" : "Follow" }}
+					use:tooltip={{
+						text: isFollowing ? t("misc.list.unfollow") : t("misc.list.follow"),
+					}}
 				>
 					<Icon i={isFollowing ? "person-minus" : "person-add"} />
 				</button>
@@ -169,7 +172,7 @@
 </div>
 
 <RefinePageTitle
-	title="Their List"
+	title={t("home.theirList")}
 	totalResults={dataLoader.state.totalResults}
 	hiddenResults={dataLoader.state.hiddenResults}
 ></RefinePageTitle>
@@ -189,10 +192,12 @@
 	{:else if !dataLoader.state.reqLoading && !dataLoader.state.reqLoadError}
 		<div class="empty-list">
 			<Icon i={store.hasActiveFilters ? "filter-circle" : "reel"} wh={80} />
-			<h2 class="norm">This list is empty!</h2>
-			<h4 class="norm">Come back later to see if they have added anything.</h4>
+			<h2 class="norm">{t("misc.list.empty")}</h2>
+			<h4 class="norm">{t("misc.list.emptyDesc")}</h4>
 			{#if store.hasActiveFilters}
-				<button onclick={() => clearActiveFilters()}>Clear Filters</button>
+				<button onclick={() => clearActiveFilters()}
+					>{t("misc.clearFilters")}</button
+				>
 			{/if}
 		</div>
 	{/if}
@@ -207,7 +212,7 @@
 {#if dataLoader.state.reqLoadError}
 	<div style="margin-bottom: 60px;">
 		<Error
-			pretty="Failed to load results!"
+			pretty={t("misc.search.failedResults")}
 			error={dataLoader.state.reqLoadError}
 			onRetry={() => {
 				dataLoader.state.reqLoadError = undefined;

@@ -1,10 +1,8 @@
 <script lang="ts">
 	import { type Activity, ActivityCreatedBy } from "@/types";
-	import {
-		getOrdinalSuffix,
-		months,
-		seasonAndEpToReadable,
-	} from "../util/helpers";
+	import { seasonAndEpToReadable } from "../util/helpers";
+	import { t } from "@/lib/i18n";
+	import { store } from "@/store.svelte";
 	import ActivityEditor from "./ActivityEditor.svelte";
 	import ActivityIcon from "./ActivityIcon.svelte";
 	import CountBadge from "../generic/CountBadge.svelte";
@@ -22,114 +20,151 @@
 	);
 	let count = $derived(activity ? activity.length : 0);
 
+	const locales: Record<string, string> = {
+		de: "de-DE",
+		en: "en-US",
+		fr: "fr-FR",
+	};
+	let locale = $derived(
+		locales[store.userSettings?.language ?? "en"] ?? "en-US",
+	);
+
+	function status(value: string | undefined) {
+		return value
+			? t(`status.${value.toLowerCase()}` as never)
+			: t("common.unknown");
+	}
+
 	function getMsg(a: Activity) {
 		switch (a?.type) {
 			case "ADDED_WATCHED":
 				if (a.data) {
 					const data = JSON.parse(a.data);
-					return `Added to Watched List${data?.status ? ` as ${toFullTitleCase(data.status)}` : ""}${
-						data?.rating ? ` with ${data.rating} Stars` : ""
-					}`;
+					return `${t("activity.messages.added")}${data?.status ? ` ${status(data.status)}` : ""}${data?.rating ? ` (${data.rating})` : ""}`;
 				}
-				return "Added to Watched List";
+				return t("activity.messages.added");
 			case "REMOVED_WATCHED":
-				return "Removed from Watched List";
+				return t("activity.messages.removed");
 			case "RATING_CHANGED":
-				if (a.data) {
-					return `Rating Changed to ${a.data}`;
-				}
-				return "Rating Changed";
+				return t("activity.messages.ratingChanged", { rating: a.data || "?" });
 			case "STATUS_CHANGED":
 				if (a.data) {
-					let status = a.data;
+					let st = a.data;
 					if (a.data.startsWith("{")) {
-						const data = JSON.parse(a.data);
-						status = data.status;
+						st = JSON.parse(a.data).status;
 					}
-					return `Status Changed to ${toFullTitleCase(status)}`;
+					return t("activity.messages.statusChanged", { status: status(st) });
 				}
-				return "Status Changed";
+				return t("activity.messages.statusChanged", {
+					status: t("common.unknown"),
+				});
 			case "THOUGHTS_CHANGED":
-				return "Thoughts Changed";
+				return t("activity.messages.thoughtsChanged");
 			case "THOUGHTS_REMOVED":
-				return "Thoughts Removed";
+				return t("activity.messages.thoughtsRemoved");
 			case "IMPORTED_RATING":
 				if (a.data) {
 					const data = JSON.parse(a.data);
 					if (data.rating) {
-						return `Rating Changed to ${data.rating}`;
-					} else {
-						return "Added to Watchlist with No Rating";
+						return t("activity.messages.ratingChanged", {
+							rating: data.rating,
+						});
 					}
+					return t("activity.messages.addedNoRating");
 				}
-				return "Imported Rating";
+				return t("activity.messages.importedRating");
 			case "IMPORTED_ADDED_WATCHED":
-				return "Imported Watch Date";
+				return t("activity.messages.importedWatchDate");
 			case "SEASON_ADDED":
 				if (a.data) {
 					const data = JSON.parse(a.data);
-					return `Season ${data.season} Added as ${toFullTitleCase(data.status)}`;
+					return t("activity.messages.seasonAdded", {
+						season: data.season,
+						status: status(data.status),
+					});
 				}
-				return "Season Added";
+				return t("activity.messages.seasonAddedSimple");
 			case "SEASON_RATING_CHANGED":
 				if (a.data) {
 					const data = JSON.parse(a.data);
-					return `Changed Season ${data.season} Rating to ${data.rating}`;
+					return t("activity.messages.seasonRatingChanged", {
+						season: data.season,
+						rating: data.rating,
+					});
 				}
-				return "Season Rating Changed";
+				return t("activity.messages.seasonRatingChangedSimple");
 			case "SEASON_STATUS_CHANGED":
 				if (a.data) {
 					const data = JSON.parse(a.data);
-					return `Changed Season ${data.season} Status to ${toFullTitleCase(data.status)}`;
+					return t("activity.messages.seasonStatusChanged", {
+						season: data.season,
+						status: status(data.status),
+					});
 				}
-				return "Season Status Changed";
+				return t("activity.messages.seasonStatusChangedSimple");
 			case "SEASON_REMOVED":
 				if (a.data) {
 					const data = JSON.parse(a.data);
-					return `Season ${data.season} Status Removed`;
+					return t("activity.messages.seasonStatusRemoved", {
+						season: data.season,
+					});
 				}
-				return "Season Removed";
+				return t("activity.messages.seasonRemoved");
 			case "EPISODE_ADDED":
 				if (a.data) {
 					const data = JSON.parse(a.data);
-					return `${seasonAndEpToReadable(data.season, data.episode)} Added ${data.status ? `as ${toFullTitleCase(data.status)}` : data.rating ? `with Rating ${data.rating}` : ""}`;
+					const episode = seasonAndEpToReadable(data.season, data.episode);
+					if (data.status) {
+						return t("activity.messages.episodeAddedAs", {
+							episode,
+							status: status(data.status),
+						});
+					}
+					if (data.rating) {
+						return t("activity.messages.episodeAddedRated", {
+							episode,
+							rating: data.rating,
+						});
+					}
+					return t("activity.messages.episodeAdded", { episode });
 				}
-				return "Episode Added";
+				return t("activity.messages.episodeAddedSimple");
 			case "EPISODE_RATING_CHANGED":
 				if (a.data) {
 					const data = JSON.parse(a.data);
-					return `${seasonAndEpToReadable(data.season, data.episode)} Rating Changed to ${data.rating}`;
+					return t("activity.messages.episodeRatingChanged", {
+						episode: seasonAndEpToReadable(data.season, data.episode),
+						rating: data.rating,
+					});
 				}
-				return "Episode Rating Changed";
+				return t("activity.messages.episodeRatingChangedSimple");
 			case "EPISODE_STATUS_CHANGED":
 				if (a.data) {
 					const data = JSON.parse(a.data);
-					return `${seasonAndEpToReadable(data.season, data.episode)} Status Changed to ${toFullTitleCase(data.status)}`;
+					return t("activity.messages.episodeStatusChanged", {
+						episode: seasonAndEpToReadable(data.season, data.episode),
+						status: status(data.status),
+					});
 				}
-				return "Episode Status Changed";
+				return t("activity.messages.episodeStatusChangedSimple");
 			case "EPISODE_REMOVED":
 				if (a.data) {
 					const data = JSON.parse(a.data);
-					return `${seasonAndEpToReadable(data.season, data.episode)} Removed`;
+					return t("activity.messages.episodeRemoved", {
+						episode: seasonAndEpToReadable(data.season, data.episode),
+					});
 				}
-				return "Episode Removed";
+				return t("activity.messages.episodeRemovedSimple");
 			default:
 				return a.type;
 		}
 	}
 
-	function toFullTitleCase(text: string | undefined) {
-		if (text) {
-			return text
-				.split(" ")
-				.map((l) => l[0].toUpperCase() + l.substring(1).toLowerCase())
-				.join(" ");
-		}
-		return "Unknown";
-	}
-
 	function toDayTime(d: Date) {
-		return `${d.getDate()}${getOrdinalSuffix(d.getDate())} at ${d.toLocaleTimeString()}`;
+		return new Intl.DateTimeFormat(locale, {
+			dateStyle: "medium",
+			timeStyle: "short",
+		}).format(d);
 	}
 
 	/**
@@ -150,7 +185,10 @@
 			for (let i = 0; i < a.length; i++) {
 				const activity = a[i];
 				const date = new Date(getCreatedAtVis(activity));
-				const key = `${months[date.getMonth()]} ${date.getFullYear()}`;
+				const key = new Intl.DateTimeFormat(locale, {
+					month: "long",
+					year: "numeric",
+				}).format(date);
 				if (grouped[key]) {
 					grouped[key].push(activity);
 				} else {
@@ -196,7 +234,7 @@
 
 <div class="activity">
 	<div class="title">
-		<h2>Activity</h2>
+		<h2>{t("activity.title")}</h2>
 		<CountBadge {count} />
 	</div>
 	{#if groupedActivities && Object.keys(groupedActivities).length > 0}
@@ -208,34 +246,59 @@
 					{@const d = new Date(getCreatedAtVis(a))}
 					<li>
 						<button class="plain" onclick={() => openEditor(a)}>
-							<span title={d.toDateString()}>{toDayTime(d)}</span>
+							<span title={d.toLocaleDateString(locale)}>{toDayTime(d)}</span>
 							<span>{getMsg(a)}</span>
 						</button>
 						{#if a.createdBy == ActivityCreatedBy.Watcharr}
 							<ActivityIcon
 								icon="sparkles"
 								tooltipText={a.reason
-									? `(Automated) ${a.reason}`
-									: "Completed by an automation."}
+									? t("activity.automatedBecause", { reason: a.reason })
+									: t("activity.completedAutomation")}
 							/>
 						{:else if a.createdBy == ActivityCreatedBy.GenericImport}
-							<ActivityIcon icon="calendar" tooltipText="Imported" />
+							<ActivityIcon
+								icon="calendar"
+								tooltipText={t("activity.createdBy.import")}
+							/>
 						{:else if a.createdBy == ActivityCreatedBy.JellyfinImport}
-							<ActivityIcon icon="jellyfin" tooltipText="Jellyfin Import" />
+							<ActivityIcon
+								icon="jellyfin"
+								tooltipText={t("activity.createdBy.jellyfinImport")}
+							/>
 						{:else if a.createdBy == ActivityCreatedBy.JellyfinWebhook}
-							<ActivityIcon icon="jellyfin" tooltipText="Jellyfin Webhook" />
+							<ActivityIcon
+								icon="jellyfin"
+								tooltipText={t("activity.createdBy.jellyfinWebhook")}
+							/>
 						{:else if a.createdBy == ActivityCreatedBy.PlexImport}
-							<ActivityIcon icon="plex" tooltipText="Plex Import" />
+							<ActivityIcon
+								icon="plex"
+								tooltipText={t("activity.createdBy.plexImport")}
+							/>
+						{:else if a.createdBy == ActivityCreatedBy.PlexSync}
+							<ActivityIcon
+								icon="plex"
+								tooltipText={t("activity.createdBy.plexSync")}
+							/>
+						{:else if a.createdBy == ActivityCreatedBy.SiloSync}
+							<ActivityIcon
+								icon="refresh"
+								tooltipText={t("activity.createdBy.siloSync")}
+							/>
 						{/if}
 						{#if a.countAsPlay}
-							<ActivityIcon icon="play" tooltipText="Counts as a Play." />
+							<ActivityIcon
+								icon="play"
+								tooltipText={t("activity.countsAsPlay")}
+							/>
 						{/if}
 					</li>
 				{/each}
 			{/each}
 		</ul>
 	{:else}
-		<span>You Have No Activity!</span>
+		<span>{t("activity.empty")}</span>
 	{/if}
 </div>
 

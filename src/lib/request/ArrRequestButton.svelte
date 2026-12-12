@@ -13,6 +13,7 @@
 	import { notify } from "../util/notify";
 	import { req } from "../util/api";
 	import { ReqerError } from "../util/fetch";
+	import { t } from "@/lib/i18n";
 
 	interface Props {
 		type: ContentType;
@@ -71,7 +72,9 @@
 			}
 			console.error("ArrRequestButton: getInfo failed!", err);
 			notify({
-				text: `Failed when getting info from ${type === "movie" ? "Radarr" : "Sonarr"}`,
+				text: t("misc.request.failedInfo", {
+					arr: type === "movie" ? "Radarr" : "Sonarr",
+				}),
 				type: "error",
 			});
 		}
@@ -95,13 +98,25 @@
 					new Date(Date.now()).getTime();
 				const est = msToAmountsOfTime(estMs);
 				if (est.days > 0) {
-					estimatedCompletionIn = `${est.days} Day${est.days > 1 ? "s" : ""}`;
+					estimatedCompletionIn = t(
+						est.days > 1 ? "misc.request.days" : "misc.request.day",
+						{ count: est.days },
+					);
 				} else if (est.hours > 0) {
-					estimatedCompletionIn = `${est.hours} Hour${est.hours > 1 ? "s" : ""}`;
+					estimatedCompletionIn = t(
+						est.hours > 1 ? "misc.request.hours" : "misc.request.hour",
+						{ count: est.hours },
+					);
 				} else if (est.minutes > 0) {
-					estimatedCompletionIn = `${est.minutes} Minute${est.minutes > 1 ? "s" : ""}`;
+					estimatedCompletionIn = t(
+						est.minutes > 1 ? "misc.request.minutes" : "misc.request.minute",
+						{ count: est.minutes },
+					);
 				} else if (est.seconds > 0) {
-					estimatedCompletionIn = `${est.seconds} Second${est.seconds > 1 ? "s" : ""}`;
+					estimatedCompletionIn = t(
+						est.seconds > 1 ? "misc.request.seconds" : "misc.request.second",
+						{ count: est.seconds },
+					);
 				} else {
 					estimatedCompletionIn = undefined;
 				}
@@ -114,7 +129,9 @@
 		} catch (err) {
 			console.error("ArrRequestButton: getStatus failed!", err);
 			notify({
-				text: `Failed to fetch content status from ${type === "movie" ? "Radarr" : "Sonarr"}`,
+				text: t("misc.request.failedStatus", {
+					arr: type === "movie" ? "Radarr" : "Sonarr",
+				}),
 				type: "error",
 			});
 		}
@@ -140,7 +157,7 @@
 		} catch (err) {
 			console.error("ArrRequestButton: lookForExisting failed!", err);
 			notify({
-				text: `Failed when looking for an existing request for this content`,
+				text: t("misc.request.failedExisting"),
 				type: "error",
 			});
 		}
@@ -180,13 +197,13 @@
 		use:tooltip={{
 			text:
 				status === "requested"
-					? "Waiting for approval or download to start"
+					? t("misc.request.waiting")
 					: status.status === "downloading"
 						? estimatedCompletionIn
-							? `Done in ${estimatedCompletionIn}`
-							: "Estimation Unavailable"
+							? t("misc.request.doneIn", { time: estimatedCompletionIn })
+							: t("misc.request.estimationUnavailable")
 						: status.status === "paused"
-							? "Download has been paused"
+							? t("misc.request.paused")
 							: "",
 			pos: "bot",
 		}}
@@ -194,7 +211,7 @@
 		<div><Icon i="refresh" /></div>
 		<span>
 			{#if status === "requested"}
-				Requested
+				{t("misc.request.requested")}
 			{:else}
 				{status.status}
 				{status.status === "downloading"
@@ -206,17 +223,17 @@
 		</span>
 	</button>
 {:else if status === "available" || status === "FOUND"}
-	<button disabled>Available</button>
+	<button disabled>{t("misc.request.available")}</button>
 {:else if status === "PENDING"}
-	<button disabled>Pending</button>
+	<button disabled>{t("misc.request.pending")}</button>
 {:else if status === "APPROVED"}
-	<button disabled>Approved</button>
+	<button disabled>{t("misc.request.approved")}</button>
 {:else if status === "AUTO_APPROVED"}
-	<button disabled>Auto Approved</button>
+	<button disabled>{t("misc.request.autoApproved")}</button>
 {:else if status === "DENIED"}
-	<button disabled>Denied</button>
+	<button disabled>{t("misc.request.denied")}</button>
 {:else}
-	<button onclick={openRequestModal}>Request</button>
+	<button onclick={openRequestModal}>{t("misc.request.request")}</button>
 {/if}
 
 <style lang="scss">

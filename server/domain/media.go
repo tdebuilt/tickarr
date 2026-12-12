@@ -47,6 +47,9 @@ type Media struct {
 	ReleaseDate time.Time `json:"releaseDate,omitzero"`
 	// Videos (trailers, etc)
 	Videos []MediaVideo `json:"videos,omitempty"`
+	// A person's part in this media, only set on a person's credits: the
+	// character they play, or their job for a crew credit.
+	Role string `json:"role,omitempty"`
 
 	//
 	// Properties that are less important (not used for all responses).
@@ -84,6 +87,17 @@ type Media struct {
 	// Last release date.
 	// Currently used for tv shows so frontend can display its end date.
 	ReleaseDateLast time.Time `json:"releaseDateLast,omitzero"`
+	// Last episode that has actually aired, and the next one due.
+	// Without these a client cannot tell an aired episode from one tmdb merely
+	// lists ahead of its release: a returning show exposes its whole upcoming
+	// season through Seasons[].EpisodeCount as soon as it is announced.
+	LastEpisodeToAir *MediaEpisode `json:"lastEpisodeToAir,omitempty"`
+	NextEpisodeToAir *MediaEpisode `json:"nextEpisodeToAir,omitempty"`
+	// Who created the show.
+	// ⛔ This has to come from the details: at series level tmdb's crew credits
+	// carry no Director, Writer, Characters or Story entry, so the filter the
+	// movie pages use answers an EMPTY list for nearly every show.
+	CreatedBy []MediaPerson `json:"createdBy,omitempty"`
 
 	//
 	// Properties only for Games
@@ -139,6 +153,22 @@ type MediaGenre struct {
 	ID uint `json:"id,omitempty"`
 	// Name of genre.
 	Name string `json:"name,omitempty"`
+}
+
+// A single episode, kept to the fields a client needs to place it in time.
+type MediaEpisode struct {
+	SeasonNumber  int       `json:"seasonNumber"`
+	EpisodeNumber int       `json:"episodeNumber"`
+	Name          string    `json:"name,omitempty"`
+	AirDate       time.Time `json:"airDate,omitzero"`
+}
+
+// Someone credited on a media, kept to what a client needs to name them and
+// show a face.
+type MediaPerson struct {
+	ID          int    `json:"id"`
+	Name        string `json:"name"`
+	ProfilePath string `json:"profilePath,omitempty"`
 }
 
 type MediaSeason struct {

@@ -27,6 +27,7 @@
 	import MediaTypeFilter from "@/lib/search/MediaTypeFilter.svelte";
 	import { resolve } from "$app/paths";
 	import Filters from "./components/Filters.svelte";
+	import { t } from "@/lib/i18n";
 
 	let { data } = $props();
 
@@ -34,16 +35,16 @@
 	const dataLoader = paginatedLoader<Media, SearchResponseMeta>(load);
 
 	let searchType: SearchType | undefined = $derived.by(() => {
-		const t = page.url.searchParams.get("type");
-		if (t) {
-			return t as SearchType;
+		const typ = page.url.searchParams.get("type");
+		if (typ) {
+			return typ as SearchType;
 		}
 		return SearchType.multi;
 	});
 
 	let preferMyList: boolean = $derived.by(() => {
-		const t = page.url.searchParams.get("preferMyList");
-		return Boolean(t);
+		const pref = page.url.searchParams.get("preferMyList");
+		return Boolean(pref);
 	});
 	let showingResultsFromMyList: boolean = $derived(
 		Boolean(
@@ -156,9 +157,9 @@
 
 <svelte:head>
 	<title
-		>Search Results{store.searchQuery
-			? ` for '${store.searchQuery}'`
-			: ""}</title
+		>{store.searchQuery
+			? t("misc.search.resultsFor", { query: store.searchQuery })
+			: t("misc.search.results")}</title
 	>
 </svelte:head>
 
@@ -173,10 +174,10 @@
 					<UsersList users={results} />
 				{/if}
 			{:catch err}
-				<Error pretty="Failed to load users!" error={err} />
+				<Error pretty={t("misc.search.failedUsers")} error={err} />
 			{/await}
 
-			<PageTitle title="Results">
+			<PageTitle title={t("misc.search.resultsTitle")}>
 				<MediaTypeFilter
 					active={searchType}
 					disabled={dataLoader.state.reqLoading || showingResultsFromMyList}
@@ -192,8 +193,8 @@
 					class="from-my-list-msg plain"
 					onclick={dontPreferMyListClicked}
 				>
-					<b>Showing results from your list.</b>
-					<span>Do a full search instead?</span>
+					<b>{t("misc.search.fromMyList")}</b>
+					<span>{t("misc.search.fullSearchInstead")}</span>
 				</button>
 			{/if}
 
@@ -216,8 +217,8 @@
 					{/each}
 				{:else if !dataLoader.state.reqLoading && !dataLoader.state.reqLoadError}
 					<!-- If search is running or we have an error, no point in showing 'no results' message. -->
-					<h2 class="norm" title="Hovering over me doesn't change the facts ;(">
-						No Results!
+					<h2 class="norm" title={t("misc.search.noResultsHover")}>
+						{t("misc.search.noResults")}
 					</h2>
 				{/if}
 			</PosterList>
@@ -231,7 +232,7 @@
 			{#if dataLoader.state.reqLoadError}
 				<div style="margin-bottom: 60px;">
 					<Error
-						pretty="Failed to load results!"
+						pretty={t("misc.search.failedResults")}
 						error={dataLoader.state.reqLoadError}
 						onRetry={() => {
 							dataLoader.state.reqLoadError = undefined;
@@ -243,7 +244,7 @@
 				</div>
 			{/if}
 		{:else}
-			<h2>No Search Query!</h2>
+			<h2>{t("misc.search.noQuery")}</h2>
 		{/if}
 	</div>
 </div>

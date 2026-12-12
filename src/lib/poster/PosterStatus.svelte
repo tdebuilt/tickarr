@@ -3,6 +3,7 @@
 	import Icon from "../Icon.svelte";
 	import tooltip from "../actions/tooltip";
 	import { toUnderstandableStatus, watchedStatuses } from "../util/helpers";
+	import { t } from "@/lib/i18n";
 
 	interface Props {
 		status?: WatchedStatus | undefined;
@@ -73,7 +74,7 @@
 			<button
 				class="plain not-active"
 				onclick={() => handleStatusClick("DELETE")}
-				use:tooltip={{ text: "Delete" }}
+				use:tooltip={{ text: t("common.delete") }}
 			>
 				<Icon i="trash" />
 			</button>

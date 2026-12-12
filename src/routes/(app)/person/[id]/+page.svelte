@@ -17,12 +17,14 @@
 	import ExpandableText from "@/lib/content/ExpandableText.svelte";
 	import CountBadge from "@/lib/generic/CountBadge.svelte";
 	import tooltip from "@/lib/actions/tooltip.js";
+	import { t } from "@/lib/i18n";
+	import { localeOf } from "@/lib/util/helpers";
 
 	let { data } = $props();
 
 	let person: PersonDetailsResponse | undefined = $state();
 	let pageError: unknown | undefined = $state();
-	let sortOption = $state("Vote count");
+	let sortOption = $state("voteCount");
 	let onMyListFilter = $state(false);
 	let activeCreditType: string | undefined = $state();
 
@@ -115,29 +117,36 @@
 	function sortCredits(sortOption: string) {
 		if (!credits || !credits.credits) return;
 		switch (sortOption) {
-			case "Vote count":
+			case "voteCount":
 				credits.credits.sort(
 					(a, b) => (b.ratingCount ?? 0) - (a.ratingCount ?? 0),
 				);
 				break;
-			case "Newest":
+			case "newest":
 				credits.credits.sort((a, b) => newestOldestSort(a, b, 0));
 				break;
-			case "Oldest":
+			case "oldest":
 				credits.credits.sort((a, b) => newestOldestSort(a, b, 1));
 				break;
 		}
 		credits.credits = credits.credits;
 	}
+
+	/** TMDB departments, as known to the translations; any other as is. */
+	function department(d: string): string {
+		const key = `details.departments.${d}`;
+		const v = t(key as never);
+		return v === key ? d : v;
+	}
 </script>
 
 <svelte:head>
-	<title>{person?.name ? `${person.name} - ` : ""}Person</title>
+	<title>{person?.name ? `${person.name} - ` : ""}{t("details.person")}</title>
 </svelte:head>
 
 <div>
 	{#if pageError}
-		<Error pretty="Failed to load person!" error={pageError} />
+		<Error pretty={t("details.failedPerson")} error={pageError} />
 	{:else if !person}
 		<Spinner />
 	{:else if Object.keys(person).length > 0}
@@ -165,50 +174,53 @@
 								<span></span>
 							</span>
 
-							<ExpandableText title="Biography" text={person.biography} />
+							<ExpandableText
+								title={t("details.biography")}
+								text={person.biography}
+							/>
 
 							<div class="detail-info">
 								{#if person.knownForDepartment}
 									<div>
-										<span>Department</span>
-										<span>{person.knownForDepartment}</span>
+										<span>{t("details.department")}</span>
+										<span>{department(person.knownForDepartment)}</span>
 									</div>
 								{/if}
 								{#if person.placeOfBirth}
 									<div>
-										<span>Born In</span>
+										<span>{t("details.bornIn")}</span>
 										<span>{person.placeOfBirth}</span>
 									</div>
 								{/if}
 								{#if person.birthday}
 									<div>
-										<span>Born On</span>
+										<span>{t("details.bornOn")}</span>
 										<span
 											>{new Date(
 												Date.parse(person.birthday),
-											).toLocaleDateString()}</span
+											).toLocaleDateString(localeOf())}</span
 										>
 									</div>
 								{/if}
 								{#if person.deathday}
 									<div>
-										<span>Died On</span>
+										<span>{t("details.diedOn")}</span>
 										<span>
-											{new Date(
-												Date.parse(person.deathday),
-											).toLocaleDateString()}
+											{new Date(Date.parse(person.deathday)).toLocaleDateString(
+												localeOf(),
+											)}
 										</span>
 									</div>
 								{/if}
 								{#if person.age}
 									<div>
-										<span>Age</span>
-										<span>{person.age} Years</span>
+										<span>{t("details.age")}</span>
+										<span>{person.age} {t("details.years")}</span>
 									</div>
 								{/if}
 								{#if person.knownCredits}
 									<div>
-										<span>Known Credits</span>
+										<span>{t("details.knownCredits")}</span>
 										<span>{person.knownCredits}</span>
 									</div>
 								{/if}
@@ -216,14 +228,16 @@
 									{@const fkc = person.firstKnownCredit}
 									<div
 										use:tooltip={{
-											text: `When they were ${fkc.age}!`,
+											text: t("details.firstCreditAge", { age: fkc.age ?? "" }),
 											condition: Boolean(fkc.age),
 										}}
 									>
-										<span>First Credit</span>
+										<span>{t("details.firstCredit")}</span>
 										<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
 										<a href={`/${fkc.type}/${fkc.id}`}>
-											{new Date(Date.parse(fkc.date)).toLocaleDateString()}
+											{new Date(Date.parse(fkc.date)).toLocaleDateString(
+												localeOf(),
+											)}
 										</a>
 									</div>
 								{/if}
@@ -234,7 +248,7 @@
 			</div>
 			{#if creditsError}
 				<Error
-					pretty="Failed to load credits!"
+					pretty={t("details.failedCredits")}
 					error={creditsError}
 					onRetry={() => {
 						getCredits(activeCreditType);
@@ -246,25 +260,31 @@
 				{#if credits?.credits && credits?.credits?.length > 0}
 					<div class="control-bar">
 						<div class="title">
-							<h2>Credits</h2>
+							<h2>{t("details.credits")}</h2>
 							<CountBadge count={credits.credits.length} />
 						</div>
 						<div class="listFilter">
-							<span>On my list</span>
-							<Checkbox name="On my list" bind:value={onMyListFilter} />
+							<span>{t("details.onMyList")}</span>
+							<Checkbox
+								name={t("details.onMyList")}
+								bind:value={onMyListFilter}
+							/>
 						</div>
 						{#if person.creditTypes && person.creditTypes.length > 0}
 							<DropDown
 								bind:active={
 									() => activeCreditType,
-									(t) => {
-										activeCreditType = t;
-										getCredits(t);
+									(ct) => {
+										activeCreditType = ct;
+										getCredits(ct);
 									}
 								}
-								placeholder="Credit Type"
-								options={person.creditTypes}
-								isDropDownItem={false}
+								placeholder={t("details.creditType")}
+								options={person.creditTypes.map((c) => ({
+									id: c,
+									value: department(c),
+								}))}
+								isDropDownItem
 								showActiveElementsInOptions={true}
 								// min-width so when a small entry like "Art" is
 								// selected, the dropdown box doesn't become too
@@ -275,9 +295,13 @@
 						{/if}
 						<DropDown
 							bind:active={sortOption}
-							placeholder="Vote count"
-							options={["Vote count", "Newest", "Oldest"]}
-							isDropDownItem={false}
+							placeholder={t("details.voteCount")}
+							options={[
+								{ id: "voteCount", value: t("details.voteCount") },
+								{ id: "newest", value: t("details.newest") },
+								{ id: "oldest", value: t("details.oldest") },
+							]}
+							isDropDownItem
 							showActiveElementsInOptions={true}
 						/>
 					</div>
@@ -296,16 +320,16 @@
 				{:else}
 					<div class="no-credits-message">
 						<Icon i="star" wh={80} />
-						<h2 class="norm">We found no credits!</h2>
-						<h4 class="norm">It seems that this person has no credits.</h4>
+						<h2 class="norm">{t("details.noCreditsTitle")}</h2>
+						<h4 class="norm">{t("details.noCreditsDescription")}</h4>
 					</div>
 				{/if}
 			{/if}
 		{:else}
-			person not found
+			{t("details.notFound")}
 		{/if}
 	{:else}
-		<Error error="Person not found" pretty="Person not found" />
+		<Error error={t("details.notFound")} pretty={t("details.notFound")} />
 	{/if}
 </div>
 

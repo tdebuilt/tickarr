@@ -1,4 +1,5 @@
 import { Sorts } from "@/types";
+import { t } from "@/lib/i18n";
 
 /**
  * Sort data name to user readable value.
@@ -6,16 +7,16 @@ import { Sorts } from "@/types";
 export function sortToReadable(n: Sorts) {
 	switch (n) {
 		case Sorts.DateAdded:
-			return "Date Added";
+			return t("nav.dateAdded");
 		case Sorts.LastChanged:
-			return "Last Changed";
+			return t("nav.lastChanged");
 		case Sorts.LastFinished:
-			return "Last Finished";
+			return t("nav.lastFinished");
 		case Sorts.Rating:
-			return "Rating";
+			return t("nav.rating");
 		case Sorts.Alphabetical:
-			return "Alphabetical";
+			return t("nav.alphabetical");
 		case Sorts.DateReleased:
-			return "Release Date";
+			return t("nav.releaseDate");
 	}
 }

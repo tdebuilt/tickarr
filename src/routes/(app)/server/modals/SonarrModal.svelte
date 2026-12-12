@@ -14,6 +14,7 @@
 	} from "@/types";
 	import { req } from "@/lib/util/api";
 	import { ReqerError } from "@/lib/util/fetch";
+	import { t } from "@/lib/i18n";
 
 	interface Props {
 		servarr: SonarrSettings;
@@ -38,7 +39,7 @@
 			qualityProfiles = [];
 			languageProfiles = [];
 			rootFolders = [];
-			error = "host and key must be provided to test the connection";
+			error = t("server.arr.hostAndKeyRequired");
 		}
 	}
 
@@ -62,7 +63,7 @@
 			error = "";
 		} catch (err) {
 			console.error("getSettingsData failed!", err);
-			error = `Request Failed, check your Host and Key`;
+			error = t("server.arr.requestFailed");
 			formDisabled = false;
 		}
 	}
@@ -70,25 +71,25 @@
 	function checkForm() {
 		let errs: string[] = [];
 		if (!servarr.name) {
-			errs.push("name");
+			errs.push(t("server.arr.fields.name"));
 		}
 		if (!servarr.host) {
-			errs.push("host");
+			errs.push(t("server.arr.fields.host"));
 		}
 		if (!servarr.key) {
-			errs.push("key");
+			errs.push(t("server.arr.fields.key"));
 		}
 		if (!servarr.qualityProfile) {
-			errs.push("qualityProfile");
+			errs.push(t("server.arr.fields.qualityProfile"));
 		}
 		if (!servarr.rootFolder) {
-			errs.push("rootFolder");
+			errs.push(t("server.arr.fields.rootFolder"));
 		}
 		if (!servarr.languageProfile) {
-			errs.push("languageProfile");
+			errs.push(t("server.arr.fields.languageProfile"));
 		}
 		if (errs.length > 0) {
-			error = `Missing required params: ${errs.join(", ")}`;
+			error = t("server.missingParams", { params: errs.join(", ") });
 		} else {
 			error = "";
 		}
@@ -103,14 +104,16 @@
 				await req.post(`/arr/son/${isEditing ? "edit" : "add"}`, servarr);
 				notify({
 					type: "success",
-					text: isEditing ? "Changes saved!" : "Server added successfully!",
+					text: isEditing
+						? t("server.changesSaved")
+						: t("server.arr.serverAdded"),
 				});
 				onClose();
 			} catch (err) {
 				console.error("Failed to save server!", err);
 				error = ReqerError.getMsg(
 					err,
-					`Failed to ${isEditing ? "edit" : "add"}`,
+					isEditing ? t("server.arr.editFailed") : t("server.arr.addFailed"),
 				);
 			}
 		}
@@ -121,12 +124,12 @@
 			await req.post(`/arr/son/rm/${servarr.name}`);
 			notify({
 				type: "success",
-				text: "Removed server",
+				text: t("server.arr.removed"),
 			});
 			onClose();
 		} catch (err) {
 			console.error("Failed to remove server!", err);
-			error = ReqerError.getMsg(err, "Failed to remove");
+			error = ReqerError.getMsg(err, t("server.arr.removeFailed"));
 		}
 	}
 	run(() => {
@@ -137,8 +140,10 @@
 </script>
 
 <Modal
-	title={isEditing ? `Edit ${servarr.name}` : "Add Sonarr Server"}
-	desc="Setup a connection to your Sonarr server"
+	title={isEditing
+		? t("server.arr.editTitle", { name: servarr.name })
+		: t("server.arr.addTitle", { service: "Sonarr" })}
+	desc={t("server.arr.modalDesc", { service: "Sonarr" })}
 	{onClose}
 >
 	{#if error}
@@ -146,7 +151,10 @@
 	{/if}
 	<SettingsList>
 		{#if !isEditing}
-			<Setting title="Name" desc="Give your server a memorable name.">
+			<Setting
+				title={t("server.arr.name")}
+				desc={t("server.arr.nameDesc")}
+			>
 				<input
 					type="text"
 					placeholder="https://sonarr.example.com"
@@ -156,8 +164,8 @@
 			</Setting>
 		{/if}
 		<Setting
-			title="Sonarr Host"
-			desc="Point to your Sonarr server to enable tv show requesting."
+			title={t("server.general.mediaHost", { service: "Sonarr" })}
+			desc={t("server.arr.hostDescShows")}
 		>
 			<input
 				type="text"
@@ -166,7 +174,10 @@
 				disabled={formDisabled}
 			/>
 		</Setting>
-		<Setting title="Sonarr Key" desc="API key for your Sonarr instance.">
+		<Setting
+			title={t("server.arr.key", { service: "Sonarr" })}
+			desc={t("server.arr.keyDesc", { service: "Sonarr" })}
+		>
 			<input
 				type="text"
 				placeholder="dGhhbmtzIGZvciB1c2luZyB3YXRjaGFyciA6KQ=="
@@ -175,44 +186,47 @@
 			/>
 		</Setting>
 		<Setting
-			title="Quality Profile"
-			desc="Default quality profile when adding shows."
+			title={t("server.arr.qualityProfile")}
+			desc={t("server.arr.qualityProfileDescShows")}
 		>
 			<DropDown
 				placeholder={qualityProfiles?.length == 0
-					? "Add a Host and Key, then press test to view"
-					: "Select a quality profile"}
+					? t("server.arr.needHostAndKey")
+					: t("server.arr.selectQualityProfile")}
 				options={qualityProfiles}
 				bind:active={servarr.qualityProfile}
 				disabled={formDisabled}
 			/>
 		</Setting>
-		<Setting title="Root Folder" desc="Default root folder when adding shows.">
+		<Setting
+			title={t("server.arr.rootFolder")}
+			desc={t("server.arr.rootFolderDescShows")}
+		>
 			<DropDown
 				placeholder={rootFolders?.length == 0
-					? "Add a Host and Key, then press test to view"
-					: "Select a root folder"}
+					? t("server.arr.needHostAndKey")
+					: t("server.arr.selectRootFolder")}
 				options={rootFolders}
 				bind:active={servarr.rootFolder}
 				disabled={formDisabled}
 			/>
 		</Setting>
 		<Setting
-			title="Language Profile"
-			desc="Default language profile when adding shows."
+			title={t("server.arr.languageProfile")}
+			desc={t("server.arr.languageProfileDesc")}
 		>
 			<DropDown
 				placeholder={languageProfiles?.length == 0
-					? "Add a Host and Key, then press test to view"
-					: "Select a language profile"}
+					? t("server.arr.needHostAndKey")
+					: t("server.arr.selectLanguageProfile")}
 				options={languageProfiles}
 				bind:active={servarr.languageProfile}
 				disabled={formDisabled}
 			/>
 		</Setting>
 		<Setting
-			title="Automatic Search"
-			desc="Start missing episode search automatically?"
+			title={t("server.arr.automaticSearch")}
+			desc={t("server.arr.automaticSearchDescShows")}
 			row
 		>
 			<Checkbox
@@ -223,12 +237,15 @@
 		</Setting>
 		<div class="btns">
 			{#if isEditing}
-				<button class="danger" onclick={() => remove()}>Delete</button>
+				<button class="danger" onclick={() => remove()}
+					>{t("common.delete")}</button
+				>
 			{/if}
 			<button id="test" class="secondary" onclick={() => testIfHostAndKeySet()}
-				>Test</button
+				>{t("server.arr.test")}</button
 			>
-			<button onclick={() => save()}>{isEditing ? "Save" : "Add Server"}</button
+			<button onclick={() => save()}
+				>{isEditing ? t("server.save") : t("server.arr.addServer")}</button
 			>
 		</div>
 	</SettingsList>
@@ -259,7 +276,6 @@
 		width: 100%;
 		padding: 10px;
 		background-color: rgb(221, 48, 48);
-		text-transform: capitalize;
 		color: white;
 		margin-bottom: 15px;
 	}

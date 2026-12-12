@@ -4,9 +4,7 @@ import (
 	"log/slog"
 	"net/http"
 	"strconv"
-	"time"
 
-	"github.com/gin-contrib/cache"
 	"github.com/gin-gonic/gin"
 	"github.com/sbondCo/Watcharr/database/entity"
 	"github.com/sbondCo/Watcharr/domain"
@@ -46,25 +44,27 @@ func NewRouter(
 }
 
 func (r *Router) AddRoutes() {
-	content := r.br.Router.Group("/content").Use(authmiddleware.AuthRequired(r.br.Cfg))
-	exp := time.Hour * 24
-
-	// NOTE: Some routes use `cache.CachePage`, but others that contain user watched data
-	// don't and rather have their caching on the TMDB methods directly.
+	content := r.br.Router.Group("/content").Use(authmiddleware.AuthRequired(r.br.Cfg), authmiddleware.WithLanguage(r.br.DB))
+	// Upstream caches credits and person pages with cache.CachePage, keyed by
+	// URL only: dropped here, their text depends on the user's language.
 
 	// Get movie details (for movie page)
 	content.GET("/movie/:id", usermiddleware.WithUser(r.br.DB), router.WhereaboutsRequired(r.br.Cfg), r.GetMovieDetails)
 	// Get movie cast
-	content.GET("/movie/:id/credits", cache.CachePage(r.br.MemStore, exp, r.GetMovieCredits))
+	content.GET("/movie/:id/credits", r.GetMovieCredits)
 	// Get tv details (for tv page)
 	content.GET("/tv/:id", usermiddleware.WithUser(r.br.DB), router.WhereaboutsRequired(r.br.Cfg), r.GetTvDetails)
+	// Batch progress digest for the mobile list (see progress.go).
+	// POST because the id list belongs in a body, and the route lives in the
+	// POST tree, so it never competes with the `/tv/:id` wildcard above.
+	content.POST("/tv/progress", usermiddleware.WithUser(r.br.DB), router.WhereaboutsRequired(r.br.Cfg), r.GetShowsProgress)
 	// Get tv cast
-	content.GET("/tv/:id/credits", cache.CachePage(r.br.MemStore, exp, r.GetTvCredits))
+	content.GET("/tv/:id/credits", r.GetTvCredits)
 	// Get season details
 	// Supports `watchedId` query parameter for saving the requested season as `LastViewedSeason`.
 	content.GET("/tv/:id/season/:num", r.GetSeasonDetails)
 	// Get person details
-	content.GET("/person/:id", cache.CachePage(r.br.MemStore, exp, r.GetPerson))
+	content.GET("/person/:id", r.GetPerson)
 	// Get person credits
 	content.GET("/person/:id/credits", r.GetPersonCredits)
 	// Available regions for watch providers
@@ -77,18 +77,25 @@ func (r *Router) GetMovieDetails(c *gin.Context) {
 		c.JSON(http.StatusBadRequest, router.ErrorResponse{Error: "an id was not provided"})
 		return
 	}
+	language := c.MustGet("userLanguage").(string)
 	content, err := r.tmdb.MovieDetails(tmdb.MovieDetailsOptions{
-		ID:      c.Param("id"),
-		Country: c.MustGet("userCountry").(string),
+		ID:       c.Param("id"),
+		Country:  c.MustGet("userCountry").(string),
+		Language: language,
 		Params: map[string]string{
 			"append_to_response": "videos,watch/providers,similar",
+			// See videos.go: without it a title with no trailer in the user's
+			// language has no trailer at all.
+			"include_video_language": includeVideoLanguage(language),
 		},
+		DontRunDBCache: true,
 	})
 	if err != nil {
 		c.JSON(http.StatusBadRequest, router.ErrorResponse{Error: err.Error()})
 		return
 	}
 	contentAsMedia := content.AsMedia()
+	preferVideoLanguage(&contentAsMedia, videoLanguagesByKey(content.Videos), language)
 	if err := addedtocontent.AddSingularAndList(
 		r.wp,
 		userId,
@@ -120,7 +127,7 @@ func (r *Router) GetMovieCredits(c *gin.Context) {
 		c.Status(400)
 		return
 	}
-	content, err := r.tmdb.MovieCredits(c.Param("id"))
+	content, err := r.tmdb.MovieCredits(c.Param("id"), c.MustGet("userLanguage").(string))
 	if err != nil {
 		c.JSON(http.StatusBadRequest, router.ErrorResponse{Error: err.Error()})
 		return
@@ -135,18 +142,25 @@ func (r *Router) GetTvDetails(c *gin.Context) {
 		return
 	}
 	// 1. Get details
+	language := c.MustGet("userLanguage").(string)
 	content, err := r.tmdb.ShowDetails(tmdb.ShowDetailsOptions{
-		ID:      c.Param("id"),
-		Country: c.MustGet("userCountry").(string),
+		ID:       c.Param("id"),
+		Country:  c.MustGet("userCountry").(string),
+		Language: language,
 		Params: map[string]string{
 			"append_to_response": "videos,watch/providers,similar,external_ids,keywords",
+			// See videos.go: without it a title with no trailer in the user's
+			// language has no trailer at all.
+			"include_video_language": includeVideoLanguage(language),
 		},
+		DontRunDBCache: true,
 	})
 	if err != nil {
 		c.JSON(http.StatusBadRequest, router.ErrorResponse{Error: err.Error()})
 		return
 	}
 	contentAsMedia := content.AsMedia()
+	preferVideoLanguage(&contentAsMedia, videoLanguagesByKey(content.Videos), language)
 	if err := addedtocontent.AddSingularAndList(
 		r.wp,
 		userId,
@@ -178,7 +192,7 @@ func (r *Router) GetTvCredits(c *gin.Context) {
 		c.Status(400)
 		return
 	}
-	content, err := r.tmdb.ShowCredits(c.Param("id"))
+	content, err := r.tmdb.ShowCredits(c.Param("id"), c.MustGet("userLanguage").(string))
 	if err != nil {
 		c.JSON(http.StatusBadRequest, router.ErrorResponse{Error: err.Error()})
 		return
@@ -193,7 +207,16 @@ func (r *Router) GetSeasonDetails(c *gin.Context) {
 		c.Status(400)
 		return
 	}
-	content, err := r.tmdb.SeasonDetails(c.Param("id"), c.Param("num"))
+	// The client may ask for a language other than the user's: tmdb answers with
+	// an EMPTY overview for an untranslated episode instead of falling back, so
+	// the mobile show page refetches a season in english to fill the blanks.
+	// normalizeLanguage maps anything unknown onto en-US, so an arbitrary value
+	// cannot reach tmdb.
+	lang := c.MustGet("userLanguage").(string)
+	if q := c.Query("language"); q != "" {
+		lang = q
+	}
+	content, err := r.tmdb.SeasonDetails(c.Param("id"), c.Param("num"), lang)
 	if err != nil {
 		c.JSON(http.StatusBadRequest, router.ErrorResponse{Error: err.Error()})
 		return
@@ -231,18 +254,28 @@ func (r *Router) GetPerson(c *gin.Context) {
 		c.Status(400)
 		return
 	}
-	person, err := r.tmdb.PersonDetails(personID)
+	language := c.MustGet("userLanguage").(string)
+	person, err := r.tmdb.PersonDetails(personID, language)
 	if err != nil {
 		c.JSON(http.StatusBadRequest, router.ErrorResponse{Error: err.Error()})
 		return
 	}
-	credits, err := r.tmdb.PersonCredits(personID)
+	credits, err := r.tmdb.PersonCredits(personID, language)
 	if err != nil {
 		// not fatal to response
 		slog.Error("GetPerson: Failed to get credits! Full response can't be created.",
 			"error", err)
 	}
 	c.JSON(http.StatusOK, person.AsPersonDetailsResponse(credits))
+}
+
+// The crew jobs worth a person's page. Producer, editor or "Thanks" would
+// bury the few films someone actually made under dozens of side credits.
+var personCrewJobs = map[string]bool{
+	"Director":   true,
+	"Creator":    true,
+	"Screenplay": true,
+	"Writer":     true,
 }
 
 // Get person credits.
@@ -255,7 +288,7 @@ func (r *Router) GetPersonCredits(c *gin.Context) {
 		c.Status(400)
 		return
 	}
-	content, err := r.tmdb.PersonCredits(c.Param("id"))
+	content, err := r.tmdb.PersonCredits(c.Param("id"), c.MustGet("userLanguage").(string))
 	if err != nil {
 		c.JSON(http.StatusBadRequest, router.ErrorResponse{Error: err.Error()})
 		return
@@ -286,20 +319,32 @@ func (r *Router) GetPersonCredits(c *gin.Context) {
 			resp.Credits = append(resp.Credits, v.AsMedia())
 		}
 	}
-	if err := addedtocontent.AddList(
-		r.wp,
-		userId,
-		resp.Credits,
-		func(i int, w *entity.Watched) {
-			resp.Credits[i].Watched = domain.NewWatchedDtoForLists(w)
-		},
-	); err != nil {
-		slog.Error("GetPersonCredits: Failed to add watched to content!", "error", err)
-		c.JSON(
-			http.StatusInternalServerError,
-			router.ErrorResponse{Error: "failed to add watched data to response"},
-		)
-		return
+	// Without this a director's page lists only their cameos: tmdb files
+	// Nolan's nineteen films as crew, and his cast credits are documentaries.
+	for i := range content.Crew {
+		if !personCrewJobs[content.Crew[i].Job] {
+			continue
+		}
+		m := content.Crew[i].AsMedia()
+		m.Role = content.Crew[i].Job
+		resp.Crew = append(resp.Crew, m)
+	}
+	for _, list := range []*[]domain.Media{&resp.Credits, &resp.Crew} {
+		if err := addedtocontent.AddList(
+			r.wp,
+			userId,
+			*list,
+			func(i int, w *entity.Watched) {
+				(*list)[i].Watched = domain.NewWatchedDtoForLists(w)
+			},
+		); err != nil {
+			slog.Error("GetPersonCredits: Failed to add watched to content!", "error", err)
+			c.JSON(
+				http.StatusInternalServerError,
+				router.ErrorResponse{Error: "failed to add watched data to response"},
+			)
+			return
+		}
 	}
 	c.JSON(http.StatusOK, resp)
 }

@@ -140,6 +140,9 @@ export enum ActivityCreatedBy {
 	JellyfinImport,
 	JellyfinWebhook,
 	PlexImport,
+	// This fork's syncs (server: database/entity/activity_fork.go).
+	PlexSync = 1001,
+	SiloSync = 1002,
 }
 
 export interface Activity extends dbModel {
@@ -278,6 +281,7 @@ export interface UserSettings {
 	hideSpoilers: boolean;
 	includePreviouslyWatched: boolean;
 	country: string;
+	language: Language;
 	automateShowStatuses: boolean;
 	ratingSystem?: RatingSystem;
 	/**
@@ -287,6 +291,8 @@ export interface UserSettings {
 	 */
 	ratingStep?: RatingStep;
 }
+
+export type Language = "de" | "en" | "fr";
 
 export enum RatingSystem {
 	OutOf10, // default
@@ -396,6 +402,30 @@ export interface Media {
 	gameModes?: MediaGenre[];
 	seasons?: MediaSeason[];
 	isShowAnime?: boolean;
+	/** Only on a person's credits: the character, or the job for crew. */
+	role?: string;
+	/**
+	 * The last episode that actually aired, and the next one due. Without them a
+	 * client cannot tell an aired episode from one tmdb merely lists ahead of its
+	 * release - a returning show exposes its whole upcoming season through
+	 * `seasons[].episodeCount` as soon as it is announced.
+	 */
+	lastEpisodeToAir?: MediaEpisode;
+	nextEpisodeToAir?: MediaEpisode;
+	createdBy?: MediaPerson[];
+}
+
+export interface MediaPerson {
+	id: number;
+	name: string;
+	profilePath?: string;
+}
+
+export interface MediaEpisode {
+	seasonNumber: number;
+	episodeNumber: number;
+	name?: string;
+	airDate?: string;
 }
 
 export function getContentTypeFromMedia(m: Media): ContentType | undefined {
@@ -508,6 +538,8 @@ export interface PersonDetailsFirstKnownCredit {
 
 export interface PersonCreditsResponse {
 	credits?: Media[];
+	/** Directing, creating and writing credits, `role` holding the job. */
+	crew?: Media[];
 }
 
 export interface TMDBSeasonDetails {

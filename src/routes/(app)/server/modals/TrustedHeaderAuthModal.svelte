@@ -9,6 +9,7 @@
 	import { notify } from "@/lib/util/notify";
 	import type { ServerConfigByName, TrustedHeaderAuthSetting } from "@/types";
 	import { onMount } from "svelte";
+	import { t } from "@/lib/i18n";
 
 	interface Props {
 		onClose: () => void;
@@ -41,7 +42,7 @@
 			console.error("getHeaderCfg failed!", err);
 			notify({
 				type: "error",
-				text: "Failed to get configuration from server.",
+				text: t("server.headerAuth.fetchFailed"),
 				time: 6000,
 			});
 		}
@@ -50,7 +51,7 @@
 	async function save() {
 		const nid = notify({
 			type: "loading",
-			text: "Saving..",
+			text: t("server.headerAuth.saving"),
 		});
 		try {
 			await req.post("/server/config", headerCfg, {
@@ -59,7 +60,7 @@
 			notify({
 				id: nid,
 				type: "success",
-				text: "Changes saved!",
+				text: t("server.changesSaved"),
 			});
 			onClose();
 		} catch (err) {
@@ -67,7 +68,7 @@
 			notify({
 				id: nid,
 				type: "error",
-				text: "Failed to save config. Please try again!",
+				text: t("server.headerAuth.saveFailed"),
 				time: 6000,
 			});
 		}
@@ -79,8 +80,8 @@
 </script>
 
 <Modal
-	title="Trusted Header Authentication"
-	desc="Configure trusted header single sign-on."
+	title={t("server.general.trustedHeaderAuth")}
+	desc={t("server.general.trustedHeaderAuthDesc")}
 	{onClose}
 >
 	{#if error}
@@ -91,13 +92,13 @@
 	{:else}
 		<SettingsList>
 			<Notice
-				title="This is dangerous!"
-				desc="If setup incorrectly, the authorization module for your server could be easily comprimised. If configured, please ensure your Watcharr instance is only available through your proxy and not available directly."
+				title={t("server.headerAuth.dangerTitle")}
+				desc={t("server.headerAuth.dangerDesc")}
 				type="warn"
 			/>
 			<Setting
-				title="Header Name"
-				desc="Name of the header used for authentication."
+				title={t("server.headerAuth.headerName")}
+				desc={t("server.headerAuth.headerNameDesc")}
 			>
 				<input
 					type="text"
@@ -108,8 +109,8 @@
 				/>
 			</Setting>
 			<Setting
-				title="Logout URL"
-				desc="Where can we redirect so that the user can logout?"
+				title={t("server.headerAuth.logoutUrl")}
+				desc={t("server.headerAuth.logoutUrlDesc")}
 			>
 				<input
 					type="text"
@@ -120,8 +121,8 @@
 				/>
 			</Setting>
 			<Setting
-				title="Auto Login"
-				desc="Should we auto login users as soon as they reach our login page?"
+				title={t("server.headerAuth.autoLogin")}
+				desc={t("server.headerAuth.autoLoginDesc")}
 				row
 			>
 				<Checkbox
@@ -131,8 +132,8 @@
 				/>
 			</Setting>
 			<Setting
-				title="Enabled"
-				desc="Enable Trusted Header Single Sign-On? Toggle on to activate above configuration."
+				title={t("server.headerAuth.enabled")}
+				desc={t("server.headerAuth.enabledDesc")}
 				row
 			>
 				<Checkbox
@@ -142,7 +143,7 @@
 				/>
 			</Setting>
 			<div class="btns">
-				<button onclick={() => save()}>Save</button>
+				<button onclick={() => save()}>{t("server.save")}</button>
 			</div>
 		</SettingsList>
 	{/if}
@@ -173,7 +174,6 @@
 		width: 100%;
 		padding: 10px;
 		background-color: rgb(221, 48, 48);
-		text-transform: capitalize;
 		color: white;
 		margin-bottom: 15px;
 	}

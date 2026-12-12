@@ -6,6 +6,7 @@
 	import Tag from "./Tag.svelte";
 	import { onMount } from "svelte";
 	import { req } from "../util/api";
+	import { t } from "@/lib/i18n";
 
 	interface Props {
 		tag: TagT;
@@ -20,22 +21,22 @@
 	async function deleteTag() {
 		console.debug("deleteTag:", tag);
 		if (!tag || !tag.id) {
-			error = "Tag doesn't have an id!";
+			error = t("misc.tag.noId");
 			return;
 		}
 		deleteDisabled = true;
-		const nid = notify({ text: "Deleting Tag", type: "loading" });
+		const nid = notify({ text: t("misc.tag.deleting"), type: "loading" });
 		try {
 			const resp = await req.delete(`/tag/${tag.id}`);
 			console.log("deleteTag: Tag was deleted", resp);
 			// Remove tag from store.
-			store.tags = store.tags.filter((t) => t.id !== tag.id);
-			notify({ id: nid, text: "Tag Deleted!", type: "success" });
+			store.tags = store.tags.filter((st) => st.id !== tag.id);
+			notify({ id: nid, text: t("misc.tag.deleted"), type: "success" });
 			onClose();
 		} catch (err) {
 			console.error("deleteTag: Failed!", err);
-			notify({ id: nid, text: "Failed!", type: "error", time: 1 });
-			error = "Failed To Delete!";
+			notify({ id: nid, text: t("misc.failed"), type: "error", time: 1 });
+			error = t("misc.tag.failedDelete");
 		}
 		deleteDisabled = false;
 	}
@@ -51,8 +52,8 @@
 </script>
 
 <Modal
-	title="Permanently Delete Tag"
-	desc="Are you sure you want to delete this tag?"
+	title={t("misc.tag.deleteTitle")}
+	desc={t("misc.tag.deleteDesc")}
 	maxWidth="500px"
 	{onClose}
 	{error}
@@ -64,7 +65,7 @@
 			onclick={() => deleteTag()}
 			disabled={deleteDisabled}
 		>
-			Yes, fully delete (unrecoverable)
+			{t("misc.tag.deleteConfirm")}
 		</button>
 	</div>
 </Modal>

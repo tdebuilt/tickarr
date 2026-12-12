@@ -26,6 +26,7 @@
 		JobCreatedResponse,
 	} from "@/types";
 	import { resolve } from "$app/paths";
+	import { t } from "@/lib/i18n";
 	import { req } from "@/lib/util/api";
 	import JobWatcherModal, {
 		type GetJobIdFunc,
@@ -44,7 +45,7 @@
 				console.error("processFiles", "No files to process!");
 				notify({
 					type: "error",
-					text: "File not found in dropped items. Please try again or refresh.",
+					text: t("import.errors.fileNotFound"),
 					time: 6000,
 				});
 				return;
@@ -53,7 +54,7 @@
 			if (files.length > 1) {
 				notify({
 					type: "error",
-					text: "Only one file at a time is supported. Continuing with the first.",
+					text: t("import.errors.oneFileOnly"),
 					time: 6000,
 				});
 			}
@@ -62,7 +63,7 @@
 			if (type === "text-list" && file.type !== "text/plain") {
 				notify({
 					type: "error",
-					text: "Text list export must be a .txt file!",
+					text: t("import.errors.textListMustBeTxt"),
 				});
 				isLoading = false;
 				return;
@@ -70,7 +71,7 @@
 			if ((type === "tmdb" || type === "imdb") && file.type !== "text/csv") {
 				notify({
 					type: "error",
-					text: `${type} export must be a .csv file!`,
+					text: t("import.errors.mustBeCsv", { type }),
 				});
 				isLoading = false;
 				return;
@@ -92,7 +93,7 @@
 			r.readAsText(file);
 		} catch (err) {
 			isLoading = false;
-			notify({ type: "error", text: "Failed to read file!" });
+			notify({ type: "error", text: t("import.errors.failedReadFile") });
 			console.error("import: Failed to read file!", err);
 		}
 	}
@@ -138,7 +139,7 @@
 				console.error("processFilesMovary", "No files to process!");
 				notify({
 					type: "error",
-					text: "File not found in dropped items. Please try again or refresh.",
+					text: t("import.errors.fileNotFound"),
 					time: 6000,
 				});
 				return;
@@ -146,7 +147,7 @@
 			if (files.length !== 3) {
 				notify({
 					type: "error",
-					text: "You must select or drop 3 files: history.csv, ratings.csv and watchlist.csv.",
+					text: t("import.errors.movaryNeedsThreeFiles"),
 					time: 6000,
 				});
 				return;
@@ -170,7 +171,7 @@
 			if (!history || !ratings || !watchlist) {
 				notify({
 					type: "error",
-					text: "Failed to read history, ratings or watchlist. Ensure you have attached 3 files: history.csv, ratings.csv and watchlist.csv.",
+					text: t("import.errors.movaryReadFailed"),
 					time: 6000,
 				});
 				isLoading = false;
@@ -201,7 +202,7 @@
 					continue;
 				}
 				const ratingsEntry = ratingsJson.data.find((r) => r.tmdbId == h.tmdbId);
-				const t: ImportedList = {
+				const entry: ImportedList = {
 					name: h.title,
 					tmdbId: Number(h.tmdbId),
 					status: "FINISHED",
@@ -216,19 +217,19 @@
 				for (let i = 0; i < allEntries.length; i++) {
 					const e = allEntries[i];
 					if (e.watchedAt) {
-						t.datesWatched?.push(new Date(e.watchedAt));
+						entry.datesWatched?.push(new Date(e.watchedAt));
 					}
 					if (e.comment) {
-						t.thoughts += e.comment + "\n";
+						entry.thoughts += e.comment + "\n";
 					}
 				}
 				if (h.year) {
-					t.year = Number(h.year);
+					entry.year = Number(h.year);
 				}
 				if (ratingsEntry && ratingsEntry?.userRating) {
-					t.rating = Number(ratingsEntry.userRating);
+					entry.rating = Number(ratingsEntry.userRating);
 				}
-				toImport.push(t);
+				toImport.push(entry);
 			}
 			// Add all watchlist movies (planned).
 			for (let i = 0; i < watchlistJson.data.length; i++) {
@@ -256,7 +257,7 @@
 			goto(resolve("/import/process"));
 		} catch (err) {
 			isLoading = false;
-			notify({ type: "error", text: "Failed to read files!" });
+			notify({ type: "error", text: t("import.errors.failedReadFiles") });
 			console.error("import: Failed to read files!", err);
 		}
 	}
@@ -268,7 +269,7 @@
 				console.error("processWatcharrFile", "No files to process!");
 				notify({
 					type: "error",
-					text: "File not found in dropped items. Please try again or refresh.",
+					text: t("import.errors.fileNotFound"),
 					time: 6000,
 				});
 				return;
@@ -277,7 +278,7 @@
 			if (files.length > 1) {
 				notify({
 					type: "error",
-					text: "Only one file at a time is supported. Continuing with the first.",
+					text: t("import.errors.oneFileOnly"),
 					time: 6000,
 				});
 			}
@@ -286,7 +287,7 @@
 			if (file.type !== "application/json") {
 				notify({
 					type: "error",
-					text: "Must be a Watcharr JSON export file",
+					text: t("import.errors.mustBeWatcharrJson"),
 				});
 				isLoading = false;
 				return;
@@ -299,7 +300,7 @@
 			let invalidStructureErrorOccurred = false;
 			let processedGame = false;
 			for (const v of jsonData) {
-				const t: ImportedList = {
+				const entry: ImportedList = {
 					rating: v.rating,
 					status: v.status,
 					thoughts: v.thoughts,
@@ -309,29 +310,29 @@
 					watchedSeasons: v.watchedSeasons,
 				};
 				if (v.content) {
-					t.tmdbId = v.content.tmdbId;
-					t.name = v.content.title;
-					t.year = new Date(v.content.release_date)?.getFullYear();
-					t.type = v.content.type;
+					entry.tmdbId = v.content.tmdbId;
+					entry.name = v.content.title;
+					entry.year = new Date(v.content.release_date)?.getFullYear();
+					entry.type = v.content.type;
 				} else if (v.game) {
-					t.igdbId = v.game.igdbId;
-					t.name = v.game.name;
-					t.year = new Date(v.game.releaseDate)?.getFullYear();
-					t.type = "game";
+					entry.igdbId = v.game.igdbId;
+					entry.name = v.game.name;
+					entry.year = new Date(v.game.releaseDate)?.getFullYear();
+					entry.type = "game";
 					processedGame = true;
 				} else {
 					console.error("processWatcharrFile: Went over invalid item.", v);
 					if (!invalidStructureErrorOccurred) {
 						notify({
 							type: "error",
-							text: "Item(s) in export has an invalid structure! Look in console for more details.",
+							text: t("import.errors.invalidStructure"),
 						});
 						// So we don't spam it...
 						invalidStructureErrorOccurred = true;
 					}
 					continue;
 				}
-				toImport.push(t);
+				toImport.push(entry);
 			}
 			if (processedGame && !store.serverFeatures?.games) {
 				// We know the server hasnt told us it supports games yet
@@ -339,10 +340,7 @@
 				// importing.
 				notify({
 					type: "error",
-					text:
-						"It looks like this server doesn't support 'Games'! " +
-						"The server should be configured properly before " +
-						"proceeding otherwise none of your games will be imported!",
+					text: t("import.errors.gamesNotSupported"),
 					time: Infinity,
 				});
 				// We still allow the user to continue (BECAUSE EIN CUSTOMER ISH ALWAYS REIGHT!!!!
@@ -357,7 +355,7 @@
 			goto(resolve("/import/process"));
 		} catch (err) {
 			isLoading = false;
-			notify({ type: "error", text: "Failed to read file!" });
+			notify({ type: "error", text: t("import.errors.failedReadFile") });
 			console.error("import: Failed to read file!", err);
 		}
 	}
@@ -369,7 +367,7 @@
 				console.error("processFilesMyAnimeList", "No files to process!");
 				notify({
 					type: "error",
-					text: "File not found in dropped items. Please try again or refresh.",
+					text: t("import.errors.fileNotFound"),
 					time: 6000,
 				});
 				return;
@@ -378,7 +376,7 @@
 			if (files.length > 1) {
 				notify({
 					type: "error",
-					text: "Only one file at a time is supported. Continuing with the first.",
+					text: t("import.errors.oneFileOnly"),
 					time: 6000,
 				});
 			}
@@ -387,7 +385,7 @@
 			if (file.type !== "text/xml") {
 				notify({
 					type: "error",
-					text: "Your MyAnimeList export should be a xml file.",
+					text: t("import.errors.malMustBeXml"),
 				});
 				isLoading = false;
 				return;
@@ -409,7 +407,7 @@
 			r.readAsText(file);
 		} catch (err) {
 			isLoading = false;
-			notify({ type: "error", text: "Failed to read file!" });
+			notify({ type: "error", text: t("import.errors.failedReadFile") });
 			console.error("import: Failed to read file!", err);
 		}
 	}
@@ -421,7 +419,7 @@
 				console.error("processRyotFile", "No files to process!");
 				notify({
 					type: "error",
-					text: "File not found in dropped items. Please try again or refresh.",
+					text: t("import.errors.fileNotFound"),
 					time: 6000,
 				});
 				return;
@@ -430,7 +428,7 @@
 			if (files.length > 1) {
 				notify({
 					type: "error",
-					text: "Only one file at a time is supported. Continuing with the first.",
+					text: t("import.errors.oneFileOnly"),
 					time: 6000,
 				});
 			}
@@ -440,7 +438,7 @@
 			if (file.type !== "application/json") {
 				notify({
 					type: "error",
-					text: "Must be a Ryot JSON export file",
+					text: t("import.errors.mustBeRyotJson"),
 				});
 				isLoading = false;
 				return;
@@ -459,7 +457,7 @@
 				) {
 					notify({
 						type: "error",
-						text: "Item in export either has no title, TMDB identifier or is not a movie/tv show! Look in console for more details.",
+						text: t("import.errors.ryotInvalidItem"),
 					});
 					console.error(
 						"Can't add export item to import table! It has title, TMDB identifier or is not a movie/tv show! Item:",
@@ -498,7 +496,7 @@
 					return Math.floor(r / 10);
 				};
 
-				const t: ImportedList = {
+				const entry: ImportedList = {
 					tmdbId: Number(v.identifier),
 					name: v.source_id,
 					type: v.lot === "show" ? "tv" : v.lot,
@@ -553,7 +551,7 @@
 								}))
 							: undefined,
 				};
-				toImport.push(t);
+				toImport.push(entry);
 			}
 			console.log("toImport:", toImport);
 			store.importedList = {
@@ -563,7 +561,7 @@
 			goto(resolve("/import/process"));
 		} catch (err) {
 			isLoading = false;
-			notify({ type: "error", text: "Failed to read file!" });
+			notify({ type: "error", text: t("import.errors.failedReadFile") });
 			console.error("import: Failed to read file!", err);
 		}
 	}
@@ -575,7 +573,7 @@
 				console.error("processFilesTodoMovies", "No files to process!");
 				notify({
 					type: "error",
-					text: "File not found in dropped items. Please try again or refresh.",
+					text: t("import.errors.fileNotFound"),
 					time: 6000,
 				});
 				return;
@@ -584,7 +582,7 @@
 			if (files.length > 1) {
 				notify({
 					type: "error",
-					text: "Only one file at a time is supported. Continuing with the first.",
+					text: t("import.errors.oneFileOnly"),
 					time: 6000,
 				});
 			}
@@ -594,7 +592,7 @@
 			if (file.type !== "" && !file.name.endsWith(".todomovieslist")) {
 				notify({
 					type: "error",
-					text: "Must be a TodoMovies backup file (.todomovieslist)",
+					text: t("import.errors.mustBeTodoMovies"),
 				});
 				isLoading = false;
 				return;
@@ -607,7 +605,7 @@
 			if (!exportTodoMoviesStr) {
 				notify({
 					type: "error",
-					text: "Failed to read export file. Ensure you have attached the correct file.",
+					text: t("import.errors.failedReadExport"),
 					time: 6000,
 				});
 				isLoading = false;
@@ -656,7 +654,7 @@
 						bgColor: tag?.Attrs.colorInHex,
 					} as TagAddRequest;
 				});
-				const t: ImportedList = {
+				const entry: ImportedList = {
 					name: h.Attrs.title,
 					tmdbId: Number(h.Attrs.tmdbID),
 					status: h.Attrs.isWatched == 1 ? "FINISHED" : "PLANNED",
@@ -666,7 +664,7 @@
 					rating: h.Attrs.myScore,
 					tags: tags,
 				};
-				toImport.push(t);
+				toImport.push(entry);
 			}
 
 			console.log("toImport:", toImport);
@@ -678,7 +676,7 @@
 			goto(resolve("/import/process"));
 		} catch (err) {
 			isLoading = false;
-			notify({ type: "error", text: "Failed to read files!" });
+			notify({ type: "error", text: t("import.errors.failedReadFiles") });
 			console.error("import: Failed to read files!", err);
 		}
 	}
@@ -691,7 +689,7 @@
 				console.error("processFilesTrakt", "No files to process!");
 				notify({
 					type: "error",
-					text: "File not found in dropped items. Please try again or refresh.",
+					text: t("import.errors.fileNotFound"),
 					time: 6000,
 				});
 				return;
@@ -699,7 +697,7 @@
 			if (files.length > 1) {
 				notify({
 					type: "error",
-					text: "Only one file at a time is supported. Continuing with the first.",
+					text: t("import.errors.oneFileOnly"),
 					time: 6000,
 				});
 			}
@@ -708,7 +706,7 @@
 			if (file.type !== "" && !file.name.endsWith(".zip")) {
 				notify({
 					type: "error",
-					text: "Must be a Trakt Export ZIP file",
+					text: t("import.errors.traktZipOnly"),
 				});
 				return;
 			}
@@ -721,14 +719,14 @@
 				if (!r?.jobId) {
 					notify({
 						type: "error",
-						text: "No job id was returned! Cannot watch job, if it even started.",
+						text: t("import.trakt.noJobId"),
 					});
 					return;
 				}
 				return { jobId: r.jobId };
 			};
 		} catch (err) {
-			notify({ type: "error", text: "Failed to read files!" });
+			notify({ type: "error", text: t("import.errors.failedReadFiles") });
 			console.error("import: Failed to read files!", err);
 		}
 	}
@@ -744,23 +742,23 @@
 	<div class="inner">
 		<div>
 			<span class="header">
-				<h2>Import Your Watchlist</h2>
-				<h5 class="norm">beta</h5>
+				<h2>{t("import.sources.title")}</h2>
+				<h5 class="norm">{t("import.sources.beta")}</h5>
 			</span>
-			<h5 class="norm">Droping files supported.</h5>
+			<h5 class="norm">{t("import.dropSupported")}</h5>
 		</div>
 		<div class="big-btns">
 			{#if isLoading}
 				<Spinner />
 			{:else}
 				<DropFileButton
-					text="Watcharr Export"
+					text={t("import.sources.watcharrExport")}
 					filesSelected={(f) => processWatcharrFile(f)}
 				/>
 
 				<!-- TODO Add info... on what a '.txt list' means and supports -->
 				<DropFileButton
-					text=".txt list"
+					text={t("import.sources.txtList")}
 					filesSelected={(f) => processFiles(f, "text-list")}
 				/>
 
@@ -772,7 +770,7 @@
 
 				<DropFileButton
 					icon="trakt"
-					text="Trakt ZIP"
+					text={t("import.sources.traktZip")}
 					filesSelected={(f) => processFilesTrakt(f)}
 				/>
 
@@ -784,20 +782,20 @@
 
 				<DropFileButton
 					icon="movary"
-					text="Movary Exports"
+					text={t("import.sources.movaryExports")}
 					filesSelected={(f) => processFilesMovary(f)}
 					allowSelectMultipleFiles
 				/>
 
 				<DropFileButton
 					icon="myanimelist"
-					text="MyAnimeList Export"
+					text={t("import.sources.myAnimeListExport")}
 					filesSelected={(f) => processFilesMyAnimeList(f)}
 				/>
 
 				<DropFileButton
 					icon="ryot"
-					text="Ryot Exports"
+					text={t("import.sources.ryotExports")}
 					filesSelected={(f) => processRyotFile(f)}
 				/>
 
@@ -813,8 +811,8 @@
 
 {#if jobWatcherGetJobId}
 	<JobWatcherModal
-		modalTitle="Trakt Import"
-		messages={{ starting: "Trakt import job is starting" }}
+		modalTitle={t("import.trakt.title")}
+		messages={{ starting: t("import.trakt.jobStarting") }}
 		getJobId={jobWatcherGetJobId}
 		onClose={() => (jobWatcherGetJobId = undefined)}
 	/>

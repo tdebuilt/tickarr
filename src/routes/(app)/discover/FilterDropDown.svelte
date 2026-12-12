@@ -7,6 +7,7 @@
 		type DiscoverFilterOption,
 		type DropDownItem,
 	} from "@/types";
+	import { t } from "@/lib/i18n";
 
 	interface Props {
 		active: DiscoverFilter | undefined;
@@ -16,32 +17,32 @@
 
 	let { active = $bindable(), discoverType, onChange }: Props = $props();
 
-	const dropDownOptions: { [x in DiscoverFilterOption]: DropDownItem } = {
+	const dropDownOptions: { [x in DiscoverFilterOption]: DropDownItem } = $derived({
 		trending: {
 			id: DiscoverFilter.trending,
-			value: "Trending",
+			value: t("misc.discover.trending"),
 		},
 		popular: {
 			id: DiscoverFilter.popular,
-			value: "Popular",
+			value: t("misc.discover.popular"),
 		},
 		upcoming: {
 			id: DiscoverFilter.upcoming,
-			value: "Upcoming",
+			value: t("misc.discover.upcoming"),
 		},
 		intheatres: {
 			id: DiscoverFilter.inTheatres,
-			value: "In Theatres",
+			value: t("misc.discover.inTheatres"),
 		},
 		streaming: {
 			id: DiscoverFilter.streaming,
-			value: "Streaming",
+			value: t("misc.discover.streaming"),
 		},
 		// advanced: {
 		// 	id: "advanced",
 		// 	value: "Advanced Search",
 		// },
-	};
+	});
 
 	let options = $derived.by(() => {
 		let o: DropDownItem[] = [dropDownOptions.trending];
@@ -71,13 +72,13 @@
 
 <div
 	use:tooltip={{
-		text: "Must select a type first.",
+		text: t("misc.discover.selectTypeFirst"),
 		pos: "left",
 		condition: onMultiDiscover,
 	}}
 >
 	<DropDown
-		placeholder="Trending"
+		placeholder={t("misc.discover.trending")}
 		{options}
 		isDropDownItem={true}
 		bind:active

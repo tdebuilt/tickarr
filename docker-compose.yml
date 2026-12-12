@@ -1,12 +1,12 @@
 services:
-  watcharr:
+  tickarr:
     # The :latest tag is used for simplicity, it is recommended
     # to use an actual version, then when updating check the releases for changelogs.
-    image: ghcr.io/sbondco/watcharr:latest
-    container_name: watcharr
+    image: ghcr.io/tdebuilt/tickarr:latest
+    container_name: tickarr
     ports:
       - 3080:3080
     volumes:
-      # Contains all of watcharr data (database & cache)
+      # Contains all of Tickarr data (database & cache)
       - ./data:/data
     restart: unless-stopped

@@ -13,6 +13,7 @@
 	} from "@/types";
 	import { onDestroy, onMount } from "svelte";
 	import { req } from "@/lib/util/api";
+	import { t } from "@/lib/i18n";
 
 	interface Props {
 		type?: "jellyfin" | "plex";
@@ -51,7 +52,7 @@
 		if (!jobId) {
 			console.error("startJobWatcher: No Job Id");
 			notify({
-				text: "Unable to start job watcher, no job id.",
+				text: t("account.sync.noJobId"),
 				type: "error",
 			});
 			return;
@@ -82,7 +83,7 @@
 			if (seqfailedJobReqs >= 10) {
 				console.error("jobWatcher: Failed 10 times in a row!");
 				notify({
-					text: "Status checker has failed 10 times in a row!",
+					text: t("account.sync.watcherFailed"),
 					type: "error",
 					time: 30000,
 				});
@@ -96,7 +97,7 @@
 	function modalClose() {
 		if (step === "job-running") {
 			notify({
-				text: "Sync will continue in the background.. please refresh the page periodically to view your updated list or come back later.",
+				text: t("account.sync.background"),
 				time: 10000,
 			});
 		}
@@ -117,11 +118,14 @@
 </script>
 
 <Modal
-	title="{type === 'jellyfin'
-		? localStorage.getItem('useEmby')
-			? 'Emby'
-			: 'Jellyfin'
-		: 'Plex'} Sync"
+	title={t("account.sync.title", {
+		service:
+			type === "jellyfin"
+				? localStorage.getItem("useEmby")
+					? "Emby"
+					: "Jellyfin"
+				: "Plex",
+	})}
 	maxWidth="700px"
 	onClose={modalClose}
 >
@@ -135,26 +139,27 @@
 		{/if}
 		<div>
 			{#if step === "starting"}
-				<h4 class="norm">Starting</h4>
-				<span>We are requesting a full sync</span>
+				<h4 class="norm">{t("account.sync.starting")}</h4>
+				<span>{t("account.sync.startingDesc")}</span>
 			{:else if step === "job-running"}
-				<h4 class="norm">Syncing</h4>
+				<h4 class="norm">{t("account.sync.syncing")}</h4>
 				{#if currentTask}
 					<span>{currentTask}</span>
 				{/if}
 			{:else if step === "done"}
 				{#if !latestJobStatus?.errors || latestJobStatus?.errors?.length <= 0}
-					<h4 class="norm">Finished</h4>
-					<span>We have finished syncing. Looks like there were no errors!</span
-					>
+					<h4 class="norm">{t("account.sync.finished")}</h4>
+					<span>{t("account.sync.finishedDesc")}</span>
 				{:else}
 					<h4 class="norm">
-						Finished With {latestJobStatus?.errors?.length} Error{latestJobStatus
-							?.errors?.length === 1
-							? ""
-							: "s"}
+						{t(
+							latestJobStatus?.errors?.length === 1
+								? "account.sync.finishedWithError"
+								: "account.sync.finishedWithErrors",
+							{ count: latestJobStatus?.errors?.length ?? 0 },
+						)}
 					</h4>
-					<span>Syncing has finished, but with errors:</span>
+					<span>{t("account.sync.finishedErrorsDesc")}</span>
 					<ul>
 						{#each latestJobStatus?.errors as e (e)}
 							<li>{e}</li>
@@ -162,13 +167,11 @@
 					</ul>
 				{/if}
 			{:else if step === "errored"}
-				<h4 class="norm">We Errored!</h4>
-				<span
-					>We errored before starting sync or the sync job was cancelled.</span
-				>
+				<h4 class="norm">{t("account.sync.errored")}</h4>
+				<span>{t("account.sync.erroredDesc")}</span>
 			{:else}
-				<h4 class="norm">Unknown State!</h4>
-				<span>We're not sure of the current sync status.</span>
+				<h4 class="norm">{t("account.sync.unknown")}</h4>
+				<span>{t("account.sync.unknownDesc")}</span>
 			{/if}
 		</div>
 	</div>

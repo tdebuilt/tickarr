@@ -1,28 +1,22 @@
-# This workflow releases a Watcharr image. Version based on pushed git tag.
-#
-# Multi arch support doc/guide:
-# https://docs.docker.com/build/ci/github-actions/multi-platform/
-# Workflow filter pattern cheat sheet:
-# https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#filter-pattern-cheat-sheet
-#
-# **NOTE:** Don't risk testing changes to this workflow in this repo directly!
-#           USE A TEST REPO!
+# Builds and publishes the Tickarr image to ghcr.io when a version tag is pushed.
+#   stable: v1.2.3          -> :v1.2.3, :v1.2, :latest
+#   beta:   v1.2.3-beta.1   -> :v1.2.3-beta.1, :beta
 
-name: Release Watcharr Image
+name: Release Tickarr Image
 
 on:
   push:
     tags:
-      - 'v[0-9]+.[0-9]+.[0-9]+'              # stable,  ex: v1.2.3
-      - 'v[0-9]+.[0-9]+.[0-9]+-beta.[0-9]+'  # beta,    ex: v1.2.3-beta.1
+      - "v[0-9]+.[0-9]+.[0-9]+"
+      - "v[0-9]+.[0-9]+.[0-9]+-beta.[0-9]+"
 
 env:
-  image: sbondco/watcharr
+  image: ghcr.io/${{ github.repository }}
   is_stable: ${{ !contains(github.ref_name, '-') }}
   is_prerelease: ${{ contains(github.ref_name, '-') }}
 
 jobs:
-  release-images:
+  release-image:
     runs-on: ubuntu-latest
 
     permissions:
@@ -30,7 +24,7 @@ jobs:
       packages: write
 
     steps:
-      - name: Checkout Repo
+      - name: Checkout
         uses: actions/checkout@v7.0.0
 
       - name: Set up QEMU
@@ -46,40 +40,25 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Login to Docker Hub
-        uses: docker/login-action@v4.4.0
-        with:
-          username: sbondco
-          password: ${{ secrets.DOCKERHUB_TOKEN }}
-
-      - name: Extract metadata (tags, labels) for Docker
+      - name: Extract metadata (tags, labels)
         id: meta
         uses: docker/metadata-action@v6.2.0
         with:
-          images: |
-            ${{ env.image }}
-            ghcr.io/${{ env.image }}
+          images: ${{ env.image }}
           flavor: |
             latest=false
           tags: |
             type=semver,pattern={{raw}}
             type=semver,pattern=v{{major}}.{{minor}},enable=${{ env.is_stable }}
             type=raw,value=latest,enable=${{ env.is_stable }}
-            type=raw,value=beta,enable=${{ env.is_prerelease && contains(github.ref_name, '-beta') }}
+            type=raw,value=beta,enable=${{ env.is_prerelease }}
 
-      - name: Tags decided
-        run: echo "${{ steps.meta.outputs.tags }}"
-
-      - name: Build and push Docker image
+      - name: Build and push
         uses: docker/build-push-action@v7.3.0
         with:
           context: .
           file: ./Dockerfile
           platforms: linux/amd64,linux/arm64
           push: true
-          tags: |
-            ${{ steps.meta.outputs.tags }}
-            ghcr.io/${{ steps.meta.outputs.tags }}
-          labels: |
-            ${{ steps.meta.outputs.labels }}
-            ghcr.io/${{ steps.meta.outputs.labels }}
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}

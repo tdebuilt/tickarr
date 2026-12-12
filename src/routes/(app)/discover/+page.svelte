@@ -24,15 +24,16 @@
 	import PersonPoster from "@/lib/poster/PersonPoster.svelte";
 	import FilterDropDown from "./FilterDropDown.svelte";
 	import { resolve } from "$app/paths";
+	import { t } from "@/lib/i18n";
 
 	const scroll = infScroll({ callback: onScrollToBottom });
 	const dataLoader = paginatedLoader<Media, undefined>(load);
 
 	let discoverFilter: DiscoverFilter = $state(DiscoverFilter.trending);
 	let discoverType: SearchType | undefined = $derived.by(() => {
-		const t = page.url.searchParams.get("type");
-		if (t) {
-			return t as SearchType;
+		const typ = page.url.searchParams.get("type");
+		if (typ) {
+			return typ as SearchType;
 		}
 		return SearchType.multi;
 	});
@@ -99,12 +100,12 @@
 </script>
 
 <svelte:head>
-	<title>Discover Content</title>
+	<title>{t("misc.discover.pageTitle")}</title>
 </svelte:head>
 
 <div class="content">
 	<div class="inner">
-		<PageTitle title="Discover">
+		<PageTitle title={t("misc.discover.title")}>
 			<div class="pagetitle-mediatypefilter">
 				<MediaTypeFilter
 					active={discoverType}
@@ -149,8 +150,8 @@
 				{/each}
 			{:else if !dataLoader.state.reqLoading && !dataLoader.state.reqLoadError}
 				<!-- If request is running or we have an error, no point in showing 'no results' message. -->
-				<h2 class="norm" title="Hovering over me doesn't change the facts ;(">
-					No Results!
+				<h2 class="norm" title={t("misc.search.noResultsHover")}>
+					{t("misc.search.noResults")}
 				</h2>
 			{/if}
 		</PosterList>
@@ -164,7 +165,7 @@
 		{#if dataLoader.state.reqLoadError}
 			<div style="margin-bottom: 60px;">
 				<Error
-					pretty="Failed to load results!"
+					pretty={t("misc.search.failedResults")}
 					error={dataLoader.state.reqLoadError}
 					onRetry={() => {
 						dataLoader.state.reqLoadError = undefined;

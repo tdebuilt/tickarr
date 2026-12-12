@@ -5,6 +5,7 @@
 	import TagMenu from "./TagMenu.svelte";
 	import { tagWatched, untagWatched } from "./api";
 	import { onMount } from "svelte";
+	import { t } from "@/lib/i18n";
 	import dismissable from "../attachments/dismissable.svelte";
 
 	interface Props {
@@ -34,7 +35,7 @@
 			untagWatched(watchedItem.id, tag).then((s) => {
 				if (!s) return;
 				if (watchedItem.tags) {
-					watchedItem.tags = watchedItem.tags.filter((t) => t.id !== tag.id);
+					watchedItem.tags = watchedItem.tags.filter((wt) => wt.id !== tag.id);
 				}
 			});
 			return;
@@ -54,7 +55,7 @@
 	<button
 		onclick={() => (menuOpen = !menuOpen)}
 		use:tooltip={{
-			text: `Add to a Tag`,
+			text: t("misc.tag.addToATag"),
 			pos: "bot",
 		}}
 		bind:this={btnEl}
@@ -64,7 +65,7 @@
 
 	{#if menuOpen}
 		<TagMenu
-			titleText="Add To Tag"
+			titleText={t("misc.tag.addToTag")}
 			selectedTags={watchedItem.tags}
 			{onTagClick}
 			arrowColor="white"

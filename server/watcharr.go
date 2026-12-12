@@ -42,10 +42,12 @@ import (
 	"github.com/sbondCo/Watcharr/feature/jellyfin"
 	"github.com/sbondCo/Watcharr/feature/job"
 	"github.com/sbondCo/Watcharr/feature/plex"
+	"github.com/sbondCo/Watcharr/feature/plexwatch"
 	"github.com/sbondCo/Watcharr/feature/profile"
 	"github.com/sbondCo/Watcharr/feature/search"
 	"github.com/sbondCo/Watcharr/feature/server"
 	"github.com/sbondCo/Watcharr/feature/setup"
+	"github.com/sbondCo/Watcharr/feature/silowatch"
 	"github.com/sbondCo/Watcharr/feature/tag"
 	"github.com/sbondCo/Watcharr/feature/task"
 	"github.com/sbondCo/Watcharr/feature/user"
@@ -315,6 +317,10 @@ func main() {
 		).
 		AddRoutes()
 	plex.NewRouter(br, plexSyncService).AddRoutes()
+	plexWatchService := plexwatch.NewService(db, cfg, watchedService, watchedEpisodeService)
+	plexwatch.NewRouter(br, plexWatchService).AddRoutes()
+	plexWatchService.Start()
+	silowatch.NewService(db, cfg, watchedService, watchedEpisodeService).Start()
 	user.NewRouter(br, userService, userManageService).AddRoutes()
 	services.NewRouter(br, userServicesService).AddRoutes()
 	follow.NewRouter(br, followService).AddRoutes()

@@ -8,6 +8,7 @@
 	import { ReqerError } from "@/lib/util/fetch";
 	import { userHasPermission } from "@/lib/util/helpers";
 	import { notify } from "@/lib/util/notify";
+	import { t } from "@/lib/i18n";
 	import { UserPermission, UserType, type ManagedUser } from "@/types";
 
 	interface UpdateUserRequest {
@@ -32,7 +33,7 @@
 		const changedType = user.type !== originalUser.type;
 		// If nothing changed.. error
 		if (!changedPerms && !changedType) {
-			error = "Nothing has been changed";
+			error = t("server.users.edit.nothingChanged");
 			return;
 		}
 		if (!error) {
@@ -47,12 +48,12 @@
 				await req.post(`/server/users/${user.id}`, toUpdate);
 				notify({
 					type: "success",
-					text: "Changes saved!",
+					text: t("server.changesSaved"),
 				});
 				onClose();
 			} catch (err) {
 				console.error("Failed to save user!", err);
-				error = ReqerError.getMsg(err, "Failed to save");
+				error = ReqerError.getMsg(err, t("server.saveFailed"));
 			}
 		}
 	}
@@ -64,8 +65,8 @@
 </script>
 
 <Modal
-	title="Edit User"
-	desc={`Configuring ${user.username}`}
+	title={t("server.users.edit.title")}
+	desc={t("server.users.edit.desc", { username: user.username })}
 	maxWidth="500px"
 	{onClose}
 >
@@ -74,11 +75,11 @@
 	{/if}
 
 	<SettingsList>
-		<h3 class="norm">Permissions</h3>
+		<h3 class="norm">{t("server.users.edit.permissions")}</h3>
 
 		<Setting
-			title="Admin"
-			desc="Give user admin, overrides all other permissions."
+			title={t("server.users.admin")}
+			desc={t("server.users.edit.adminDesc")}
 			row
 		>
 			<Checkbox
@@ -91,8 +92,8 @@
 		</Setting>
 
 		<Setting
-			title="Request Content"
-			desc="Give user permission to request content."
+			title={t("server.users.edit.requestContent")}
+			desc={t("server.users.edit.requestContentDesc")}
 			row
 		>
 			<Checkbox
@@ -108,8 +109,8 @@
 		</Setting>
 
 		<Setting
-			title="Auto Approve Content Request"
-			desc="Auto approve user's content requests."
+			title={t("server.users.edit.autoApprove")}
+			desc={t("server.users.edit.autoApproveDesc")}
 			row
 		>
 			<Checkbox
@@ -126,15 +127,15 @@
 			/>
 		</Setting>
 
-		<h3 class="norm">Other</h3>
+		<h3 class="norm">{t("server.users.edit.other")}</h3>
 
 		<Setting
-			title="User Type"
-			desc="The type of this user, affects how they login and certain features. Currently only possible to swap between Watcharr/Proxy types."
+			title={t("server.users.edit.userType")}
+			desc={t("server.users.edit.userTypeDesc")}
 		>
 			{#if !user.type || user.type === UserType.Proxy}
 				<DropDown
-					placeholder="Unknown"
+					placeholder={t("common.unknown")}
 					bind:active={user.type}
 					options={[
 						{
@@ -157,12 +158,12 @@
 					isDropDownItem={true}
 				/>
 			{:else}
-				<p>This option is not supported for this user type yet.</p>
+				<p>{t("server.users.edit.unsupported")}</p>
 			{/if}
 		</Setting>
 
 		<div class="btns">
-			<button onclick={() => save()}>Save</button>
+			<button onclick={() => save()}>{t("server.save")}</button>
 		</div>
 	</SettingsList>
 </Modal>
@@ -192,7 +193,6 @@
 		width: 100%;
 		padding: 10px;
 		background-color: rgb(221, 48, 48);
-		text-transform: capitalize;
 		color: white;
 		margin-bottom: 15px;
 	}

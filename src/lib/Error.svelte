@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { ReqerError } from "./util/fetch";
+	import { t } from "@/lib/i18n";
 
 	interface Props {
 		pretty: string;
@@ -19,8 +20,8 @@
 			<strong>{pretty}</strong>
 			{#if error instanceof Error && error.message}
 				<p>{error.message}</p>
-				{#if error instanceof ReqerError && error?.body?.error}
-					<p>{error.body.error}</p>
+				{#if error instanceof ReqerError && (error.body as { error?: string } | undefined)?.error}
+					<p>{(error.body as { error: string }).error}</p>
 				{/if}
 			{:else if typeof error == "string"}
 				<p>{error}</p>
@@ -30,7 +31,7 @@
 		</div>
 		<div>
 			{#if onRetry}
-				<button onclick={onRetry}>Try Again</button>
+				<button onclick={onRetry}>{t("account.error.tryAgain")}</button>
 			{/if}
 		</div>
 	</div>

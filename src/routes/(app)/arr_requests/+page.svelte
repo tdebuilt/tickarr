@@ -7,6 +7,7 @@
 	import { baseURL, req } from "@/lib/util/api";
 	import { toRelativeDate } from "@/lib/util/helpers";
 	import { notify } from "@/lib/util/notify";
+	import { t } from "@/lib/i18n";
 	import { type ArrRequestResponse, type Media } from "@/types";
 
 	let allRequests: ArrRequestResponse[] | undefined = $state();
@@ -36,7 +37,7 @@
 			getRequests();
 		} catch (err) {
 			console.error("Failed to deny request!", err);
-			notify({ type: "error", text: "Failed when denying request!" });
+			notify({ type: "error", text: t("server.requests.denyFailed") });
 		}
 	}
 
@@ -53,7 +54,7 @@
 		} else {
 			notify({
 				type: "error",
-				text: "Unknown content type, can't continue approval!",
+				text: t("server.requests.unknownType"),
 			});
 			return;
 		}
@@ -63,8 +64,8 @@
 
 <div class="content">
 	<div class="inner">
-		<h2>Media Requests</h2>
-		<h5 class="norm">Manage and view all of your media requests.</h5>
+		<h2>{t("server.requests.title")}</h2>
+		<h5 class="norm">{t("server.requests.desc")}</h5>
 
 		{#await getRequests()}
 			<Spinner />
@@ -107,20 +108,20 @@
 									<span
 										style="font-size: 12px; margin-top: auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;"
 									>
-										By {r.username} &#160;&#8226;&#160; {toRelativeDate(
+										{t("server.requests.by", { username: r.username })} &#160;&#8226;&#160; {toRelativeDate(
 											new Date(r.createdAt),
 										)}
 									</span>
 								{/if}
 								{#if r.status === "PENDING"}
 									<button class="decline" onclick={() => deny(r)}
-										>Decline</button
+										>{t("server.requests.decline")}</button
 									>
 									<button class="approve" onclick={() => approve(r)}
-										>Approve</button
+										>{t("server.requests.approve")}</button
 									>
 								{:else}
-									<button disabled>{r.status}</button>
+									<button disabled>{t(`server.requests.status.${r.status}`)}</button>
 								{/if}
 							</div>
 						</div>
@@ -128,7 +129,7 @@
 				{/each}
 			</div>
 		{:catch err}
-			<Error error={err} pretty="Failed to fetch media requests!" />
+			<Error error={err} pretty={t("server.requests.fetchFailed")} />
 		{/await}
 
 		{#if showBeingApproved}

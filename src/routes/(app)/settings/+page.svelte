@@ -13,6 +13,9 @@
 	import { toggleTheme } from "@/lib/util/theme";
 	import { resolve } from "$app/paths";
 	import UserServices from "./UserServices.svelte";
+	import DropDown from "@/lib/DropDown.svelte";
+	import type { Language } from "@/types";
+	import { t } from "@/lib/i18n";
 
 	let user = $derived(store.userInfo);
 	let settings = $derived(store.userSettings);
@@ -23,6 +26,8 @@
 	let exportModalOpen = $state(false);
 	let hideSpoilersDisabled = $state(false);
 	let countryDisabled = $state(false);
+	let languageDisabled = $state(false);
+	let selectedLanguage = $derived<Language>(settings?.language ?? "en");
 	let includePreviouslyWatchedDisabled = $state(false);
 	let automateShowStatusesDisabled = $state(false);
 	let pwChangeModalOpen = $state(false);
@@ -31,51 +36,51 @@
 </script>
 
 <svelte:head>
-	<title>Settings</title>
+	<title>{t("profile.settings")}</title>
 </svelte:head>
 
 <div class="content">
 	<div class="inner">
 		<h2 title={user?.username}>
 			<span style="font-weight: normal; font-variant: all-small-caps;">
-				Settings for
+				{t("profile.settingsFor")}
 			</span>
 			{user?.username}
 		</h2>
 
 		<div class="settings">
-			<h3>General</h3>
+			<h3>{t("profile.general")}</h3>
 
 			<div class="theme">
-				<h4 class="norm">Theme</h4>
+				<h4 class="norm">{t("profile.theme")}</h4>
 				<div class="row">
 					<button
 						class={`plain${selectedTheme === "system" ? " selected" : ""}`}
 						id="system"
 						onclick={() => toggleTheme("system")}
 					>
-						<span>system</span>
+						<span>{t("profile.system")}</span>
 					</button>
 					<button
 						class={`plain${selectedTheme === "light" ? " selected" : ""}`}
 						id="light"
 						onclick={() => toggleTheme("light")}
 					>
-						light
+						{t("profile.light")}
 					</button>
 					<button
 						class={`plain${selectedTheme === "dark" ? " selected" : ""}`}
 						id="dark"
 						onclick={() => toggleTheme("dark")}
 					>
-						dark
+						{t("profile.dark")}
 					</button>
 				</div>
 			</div>
 
 			<Setting
-				title="Country"
-				desc="What country would you like to see available streaming providers for?"
+				title={t("profile.country")}
+				desc={t("profile.countryDescription")}
 			>
 				<RegionDropDown
 					selectedCountry={settings?.country}
@@ -89,7 +94,34 @@
 				/>
 			</Setting>
 
-			<Setting title="Private" desc="Hide your profile from others?" row>
+			<Setting
+				title={t("profile.language")}
+				desc={t("profile.languageDescription")}
+			>
+				<DropDown
+					options={[
+						{ id: "de", value: t("profile.german") },
+						{ id: "en", value: t("profile.english") },
+						{ id: "fr", value: t("profile.french") },
+					]}
+					isDropDownItem
+					bind:active={selectedLanguage}
+					placeholder={t("profile.language")}
+					disabled={languageDisabled}
+					onChange={() => {
+						languageDisabled = true;
+						updateUserSetting("language", selectedLanguage, () => {
+							languageDisabled = false;
+						});
+					}}
+				/>
+			</Setting>
+
+			<Setting
+				title={t("profile.private")}
+				desc={t("profile.privateDescription")}
+				row
+			>
 				<Checkbox
 					name="private"
 					disabled={privateDisabled}
@@ -105,8 +137,8 @@
 
 			{#if !settings?.private}
 				<Setting
-					title="Private Thoughts"
-					desc="Hide your watched list thoughts from followers?"
+					title={t("profile.privateThoughts")}
+					desc={t("profile.privateThoughtsDescription")}
 					row
 				>
 					<Checkbox
@@ -124,8 +156,8 @@
 			{/if}
 
 			<Setting
-				title="Hide Spoilers"
-				desc="Do you want to hide episode info?"
+				title={t("profile.hideSpoilers")}
+				desc={t("profile.hideSpoilersDescription")}
 				row
 			>
 				<Checkbox
@@ -142,9 +174,9 @@
 			</Setting>
 
 			<Setting
-				title="Automate Show Statuses"
-				desc="Do you want to automate show statuses (show, season, episode)?"
-				tag="experimental"
+				title={t("profile.automateShowStatuses")}
+				desc={t("profile.automateShowStatusesDescription")}
+				tag={t("profile.experimental")}
 				row
 			>
 				<Checkbox
@@ -161,8 +193,8 @@
 			</Setting>
 
 			<Setting
-				title="Include Previously Watched"
-				desc="Should previously finished items be included in the 'Finished' status filter?"
+				title={t("profile.includePreviouslyWatched")}
+				desc={t("profile.includePreviouslyWatchedDescription")}
 				row
 			>
 				<Checkbox
@@ -180,28 +212,33 @@
 
 			<RatingSetting />
 
-			<h3>Services</h3>
+			<h3>{t("profile.services")}</h3>
 
 			<UserServices />
 
 			<div class="row btns">
-				<button onclick={() => goto(resolve("/import"))}>Import</button>
-				<button onclick={() => (exportModalOpen = true)}>Export</button>
+				<button onclick={() => goto(resolve("/import"))}
+					>{t("profile.import")}</button
+				>
+				<button onclick={() => (exportModalOpen = true)}
+					>{t("profile.export")}</button
+				>
 				{#if user?.type == UserType.Watcharr}
 					<button
 						onclick={() => {
 							pwChangeModalOpen = true;
-						}}>Change Password</button
+						}}>{t("profile.changePassword")}</button
 					>
 				{/if}
 				{#if user?.type === UserType?.Jellyfin}
 					<button onclick={() => (jellyfinSyncModalOpen = true)}>
-						Sync With {localStorage.getItem("useEmby") ? "Emby" : "Jellyfin"}
+						{t("profile.syncWith")}
+						{localStorage.getItem("useEmby") ? "Emby" : "Jellyfin"}
 					</button>
 				{/if}
 				{#if user?.type === UserType?.Plex}
 					<button onclick={() => (plexSyncModalOpen = true)}>
-						Sync With Plex
+						{t("profile.syncWith")} Plex
 					</button>
 				{/if}
 			</div>

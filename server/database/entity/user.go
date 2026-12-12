@@ -49,6 +49,15 @@ type User struct {
 	Permissions int `gorm:"default:1" json:"-"`
 	// All user settings cols, in another struct for reusability
 	UserSettings
+	// Plex account whose watch history is synced into this list (0 = none),
+	// and the viewedAt of the last history event read. See feature/plexwatch.
+	PlexSyncAccount   int   `gorm:"default:0" json:"-"`
+	PlexSyncWatermark int64 `gorm:"default:0" json:"-"`
+	// lastViewedAt of the newest library item read by the owner's second pass
+	// (items marked watched by hand, which leave no history event).
+	PlexSyncStateWatermark int64 `gorm:"default:0" json:"-"`
+	// Date (unix ms) of the newest Silo viewing written. See feature/silowatch.
+	SiloSyncWatermark int64 `gorm:"default:0" json:"-"`
 }
 
 func (u *User) GetSafe() PublicUser {
@@ -76,6 +85,8 @@ type UserSettings struct {
 	// User's country to get correct content streaming providers.
 	// TODO Enforce iso_3166_1 validity (same as tmdb)
 	Country *string `gorm:"default:'US'" json:"country"`
+	// Language used for the Watcharr UI and external content metadata.
+	Language *string `gorm:"default:'en'" json:"language"`
 	// Does the user want show, season and episode automations enabled.
 	AutomateShowStatuses *bool `gorm:"default:true" json:"automateShowStatuses"`
 	// Rating system user wants to use (frontend only).

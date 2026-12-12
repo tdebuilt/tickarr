@@ -8,6 +8,7 @@
 	import { req } from "../util/api";
 	import type { Tag, TagAddRequest } from "@/types";
 	import { onMount } from "svelte";
+	import { t } from "@/lib/i18n";
 
 	interface Props {
 		onClose: () => void;
@@ -41,17 +42,24 @@
 	let tagName = $state("");
 	let error = $state("");
 	let submitDisabled = $state(false);
-	let modalTitle = $state("Create A Tag");
-	let modalDesc = $state("Create a new tag");
-	let submitBtnText = $state("Create Tag");
+	let editMode = $state(false);
+	let modalTitle = $derived(
+		editMode ? t("misc.tag.editTag") : t("misc.tag.createATag"),
+	);
+	let modalDesc = $derived(
+		editMode ? t("misc.tag.editDesc") : t("misc.tag.createDesc"),
+	);
+	let submitBtnText = $derived(
+		editMode ? t("misc.tag.editTag") : t("misc.tag.createTag"),
+	);
 
 	async function addTag() {
 		console.debug("addTag:", tagName, textColor, bgColor);
 		if (!tagName) {
-			error = "Tag must have a name!";
+			error = t("misc.tag.nameRequired");
 			return;
 		}
-		const nid = notify({ text: "Creating Tag", type: "loading" });
+		const nid = notify({ text: t("misc.tag.creating"), type: "loading" });
 		try {
 			const resp = await req.post<Tag>("/tag", {
 				name: tagName,
@@ -60,22 +68,22 @@
 			} as TagAddRequest);
 			console.log("addTag: Tag was created", resp);
 			store.tags.push(resp);
-			notify({ id: nid, text: "Tag Created!", type: "success" });
+			notify({ id: nid, text: t("misc.tag.created"), type: "success" });
 			onClose();
 		} catch (err) {
 			console.error("addTag: Failed!", err);
-			notify({ id: nid, text: "Failed!", type: "error", time: 1 });
-			error = "Failed!";
+			notify({ id: nid, text: t("misc.failed"), type: "error", time: 1 });
+			error = t("misc.failed");
 		}
 	}
 
 	async function updateTag() {
 		console.debug("updateTag:", existingTag, tagName, textColor, bgColor);
 		if (!tagName) {
-			error = "Tag must have a name!";
+			error = t("misc.tag.nameRequired");
 			return;
 		}
-		const nid = notify({ text: "Modifying Tag", type: "loading" });
+		const nid = notify({ text: t("misc.tag.modifying"), type: "loading" });
 		try {
 			const resp = await req.put<Tag>(`/tag/${existingTag!.id}`, {
 				name: tagName,
@@ -87,12 +95,12 @@
 			existingTag!.color = textColor;
 			existingTag!.bgColor = bgColor;
 			// Doesn't update `updatedAt`... may need to in the future if we need to sort by it, etc
-			notify({ id: nid, text: "Tag Modified!", type: "success" });
+			notify({ id: nid, text: t("misc.tag.modified"), type: "success" });
 			onClose();
 		} catch (err) {
 			console.error("updateTag: Failed!", err);
-			notify({ id: nid, text: "Failed!", type: "error", time: 1 });
-			error = "Failed!";
+			notify({ id: nid, text: t("misc.failed"), type: "error", time: 1 });
+			error = t("misc.failed");
 		}
 	}
 
@@ -113,9 +121,7 @@
 	onMount(() => {
 		if (existingTag) {
 			console.log("CreateTagModal: Entering edit mode for tag:", existingTag);
-			modalTitle = "Edit Tag";
-			modalDesc = "Edit an existing tag";
-			submitBtnText = "Edit Tag";
+			editMode = true;
 			tagName = existingTag.name;
 			textColor = existingTag.color;
 			bgColor = existingTag.bgColor;
@@ -126,20 +132,24 @@
 <div class="wrap">
 	<Modal title={modalTitle} desc={modalDesc} maxWidth="500px" {onClose} {error}>
 		<SettingsList>
-			<Setting title="Name" desc="What should we call this tag?">
+			<Setting title={t("misc.tag.name")} desc={t("misc.tag.nameDesc")}>
 				<input
 					type="text"
 					name="name"
-					placeholder="Name"
+					placeholder={t("misc.tag.name")}
 					bind:value={tagName}
 				/>
 			</Setting>
-			<Setting title="Text Color" desc="Color for your tags text." row>
+			<Setting
+				title={t("misc.tag.textColor")}
+				desc={t("misc.tag.textColorDesc")}
+				row
+			>
 				<ColorSelector bind:value={textColor} style="max-width: 150px;" />
 			</Setting>
 			<Setting
-				title="Background Color"
-				desc="Color for your tags background."
+				title={t("misc.tag.bgColor")}
+				desc={t("misc.tag.bgColorDesc")}
 				row
 			>
 				<ColorSelector bind:value={bgColor} style="max-width: 150px;" />

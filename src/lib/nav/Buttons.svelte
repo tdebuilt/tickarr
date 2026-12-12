@@ -8,6 +8,7 @@
 	import DetailedMenu from "./DetailedMenu.svelte";
 	import FaceMenu from "./FaceMenu.svelte";
 	import FollowingMenu from "./FollowingMenu.svelte";
+	import { t } from "@/lib/i18n";
 
 	let faceMenuShown = $state(false);
 	let faceMenuBtn: HTMLButtonElement | undefined = $state();
@@ -30,7 +31,7 @@
 				detailedMenuShown = !detailedMenuShown;
 			}}
 			use:tooltip={{
-				text: "Detailed View",
+				text: t("nav.detailedView"),
 				pos: "bot",
 				condition: !detailedMenuShown,
 			}}
@@ -50,7 +51,11 @@
 			onclick={() => {
 				tagMenuShown = !tagMenuShown;
 			}}
-			use:tooltip={{ text: "Tags", pos: "bot", condition: !tagMenuShown }}
+			use:tooltip={{
+				text: t("nav.tags"),
+				pos: "bot",
+				condition: !tagMenuShown,
+			}}
 			bind:this={tagMenuBtn}
 		>
 			<Icon i="tag" />
@@ -73,7 +78,7 @@
 		<button
 			class="plain other discover"
 			onclick={() => goto(resolve("/discover"))}
-			use:tooltip={{ text: "Discover", pos: "bot" }}
+			use:tooltip={{ text: t("nav.discover"), pos: "bot" }}
 		>
 			<Icon i="compass" wh={26} />
 		</button>
@@ -90,7 +95,7 @@
 				followingMenuShown = !followingMenuShown;
 			}}
 			use:tooltip={{
-				text: "Following",
+				text: t("nav.following"),
 				pos: "bot",
 				condition: !followingMenuShown,
 			}}

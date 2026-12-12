@@ -17,13 +17,14 @@
 	import { clearActiveFilters, store } from "@/store.svelte.js";
 	import type { Media, PaginationResponse } from "@/types";
 	import { onDestroy, untrack } from "svelte";
+	import { t } from "@/lib/i18n";
 
 	let meta = $derived.by(() => {
 		return {
 			tagId: Number(page.params.id),
 		};
 	});
-	let tag = $derived(store.tags.find((t) => t.id === meta.tagId));
+	let tag = $derived(store.tags.find((st) => st.id === meta.tagId));
 	let tagEditModalShown = $state(false);
 
 	const scroll = infScroll({ callback: onScrollToBottom });
@@ -103,7 +104,11 @@
 </script>
 
 <svelte:head>
-	<title>{tag ? `${tag.name} - Tag` : "Tag"}</title>
+	<title
+		>{tag
+			? t("misc.tag.pageTitle", { name: tag.name })
+			: t("misc.tag.tag")}</title
+	>
 </svelte:head>
 
 {#if tag}
@@ -122,7 +127,7 @@
 	</div>
 
 	<RefinePageTitle
-		title="Tag"
+		title={t("home.tag")}
 		totalResults={dataLoader.state.totalResults}
 		hiddenResults={dataLoader.state.hiddenResults}
 	></RefinePageTitle>
@@ -141,13 +146,16 @@
 		{:else if !dataLoader.state.reqLoading && !dataLoader.state.reqLoadError}
 			<div class="empty-list">
 				<Icon i="ticket" wh={80} />
-				<h2 class="norm">This tag is empty!</h2>
+				<h2 class="norm">{t("misc.tag.empty")}</h2>
 				<h4 class="norm">
-					{`${store.hasActiveFilters ? "Try removing your active filters or a" : "A"}`}dd
-					entries to this tag via its content page.
+					{store.hasActiveFilters
+						? t("misc.tag.emptyDescWithFilters")
+						: t("misc.tag.emptyDesc")}
 				</h4>
 				{#if store.hasActiveFilters}
-					<button onclick={() => clearActiveFilters()}>Clear Filters</button>
+					<button onclick={() => clearActiveFilters()}
+						>{t("misc.clearFilters")}</button
+					>
 				{/if}
 			</div>
 		{/if}
@@ -162,7 +170,7 @@
 	{#if dataLoader.state.reqLoadError}
 		<div style="margin-bottom: 60px;">
 			<Error
-				pretty="Failed to load results!"
+				pretty={t("misc.search.failedResults")}
 				error={dataLoader.state.reqLoadError}
 				onRetry={() => {
 					dataLoader.state.reqLoadError = undefined;
@@ -174,7 +182,7 @@
 {:else}
 	<div class="content">
 		<div class="inner">
-			<strong>Tag does not exist!</strong>
+			<strong>{t("misc.tag.notExist")}</strong>
 		</div>
 	</div>
 {/if}

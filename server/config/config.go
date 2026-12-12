@@ -83,6 +83,30 @@ type ServerConfig struct {
 	// Will be fetched automatically when PLEX_HOST is provided via web ui.
 	PLEX_MACHINE_ID string `json:",omitempty"`
 
+	// Optional: token of the Plex server owner, to read the watch history of
+	// its accounts for the Plex sync (feature/plexwatch). ⚠ It is the owner's
+	// account token: never returned by GetSafe.
+	PLEX_SYNC_TOKEN string `json:",omitempty"`
+
+	// Optional: url called after each Plex sync pass (an Uptime Kuma push
+	// monitor), with status=up or status=down and the reason.
+	PLEX_SYNC_PUSH_URL string `json:",omitempty"`
+
+	// Optional: Silo server for the Silo sync (feature/silowatch), reached by
+	// this server, e.g. http://silo:8090.
+	SILO_HOST string `json:",omitempty"`
+
+	// Optional: API key of a Silo admin account, for the Silo sync.
+	// ⚠ A secret: never returned by GetSafe.
+	SILO_SYNC_API_KEY string `json:",omitempty"`
+
+	// Optional: url called after each Silo sync pass (an Uptime Kuma push
+	// monitor), with status=up or status=down and the reason.
+	SILO_SYNC_PUSH_URL string `json:",omitempty"`
+
+	// Optional: Watcharr username -> where its viewings are read in Silo.
+	SILO_SYNC_USERS map[string]SiloSyncUser `json:",omitempty"`
+
 	// Optional: Trusted header authentication configuration.
 	// VERY DANGEROUS if access is not controlled correctly!
 	HEADER_AUTH TrustedHeaderAuthSetting `json:",omitempty"`
@@ -99,6 +123,20 @@ type ServerConfig struct {
 	// of failure.
 	// Set to `true` to enable.
 	DEBUG bool `json:",omitempty"`
+}
+
+// Where the Silo sync reads a Watcharr user's viewings: exactly one of
+// ProfileID and UserID.
+type SiloSyncUser struct {
+	// A profile of the API key's own account: its progress is read, plays and
+	// items marked watched by hand alike.
+	ProfileID string `json:",omitempty"`
+	// Another account (Silo answers 404 to another account's profile): only
+	// its completed plays, from the admin playback history.
+	UserID string `json:",omitempty"`
+	// Ignore what Silo dates before this, e.g. a history import whose items
+	// all carry the date of the import.
+	Since time.Time `json:",omitzero"`
 }
 
 // ServerConfig, but with JWT_SECRET removed from json.

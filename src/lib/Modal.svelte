@@ -102,7 +102,6 @@
 				width: 100%;
 				padding: 10px;
 				background-color: rgb(221, 48, 48);
-				text-transform: capitalize;
 				color: white;
 				margin-bottom: 15px;
 			}

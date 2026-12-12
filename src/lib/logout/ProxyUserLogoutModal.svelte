@@ -7,6 +7,7 @@
 	import { goto } from "$app/navigation";
 	import { req } from "../util/api";
 	import { resolve } from "$app/paths";
+	import { t } from "@/lib/i18n";
 
 	interface Props {
 		onClose: () => void;
@@ -51,8 +52,8 @@
 </script>
 
 <Modal
-	title="Logout"
-	desc="You logged in via single sign-on. Did you click log out by mistake?"
+	title={t("account.logout.title")}
+	desc={t("account.logout.desc")}
 	{onClose}
 >
 	{#if loadingBtns}
@@ -61,24 +62,22 @@
 		<div>
 			<p>
 				{#if logoutUrl}
-					This is likely what you want: <b
-						>Fully logout of your single sign-on service and Watcharr</b
-					>.
+					{t("account.logout.likelyWant")}
+					<b>{t("account.logout.fullyLogout")}</b>{t("account.logout.fullStop")}
 				{:else}
-					Single sign-on logout has not been configured on this server. If you
-					are not the server operator, let them know!
+					{t("account.logout.notConfigured")}
 				{/if}
 			</p>
 			<button disabled={!logoutUrl} onclick={proxyLogout}
-				>Log out of Single Sign-On Service</button
+				>{t("account.logout.ssoButton")}</button
 			>
 			<p>
-				Logging out of Watcharr will clear your local credentials and data, but <b
-					>you will still be logged in to your single sign-on service</b
-				>! Do <b>not</b> do this on a public machine and assume you are logged out,
-				this account could still be accessible.
+				{t("account.logout.warningStart")}
+				<b>{t("account.logout.stillLoggedIn")}</b>{t("account.logout.publicStart")}
+				<b>{t("account.logout.publicNot")}</b>
+				{t("account.logout.publicEnd")}
 			</p>
-			<button onclick={logout}>Log out of Watcharr</button>
+			<button onclick={logout}>{t("account.logout.watcharrButton")}</button>
 		</div>
 	{/if}
 </Modal>

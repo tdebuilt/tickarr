@@ -459,20 +459,9 @@ type ShowDetails struct {
 	InProduction     bool     `json:"in_production"`
 	Languages        []string `json:"languages"`
 	LastAirDate      string   `json:"last_air_date"`
-	LastEpisodeToAir struct {
-		AirDate        string  `json:"air_date"`
-		EpisodeNumber  int     `json:"episode_number"`
-		ID             int     `json:"id"`
-		Name           string  `json:"name"`
-		Overview       string  `json:"overview"`
-		ProductionCode string  `json:"production_code"`
-		SeasonNumber   int     `json:"season_number"`
-		StillPath      string  `json:"still_path"`
-		VoteAverage    float64 `json:"vote_average"`
-		VoteCount      uint32  `json:"vote_count"`
-	} `json:"last_episode_to_air"`
+	LastEpisodeToAir *EpisodeBrief `json:"last_episode_to_air"`
 	Name             string `json:"name"`
-	NextEpisodeToAir any    `json:"next_episode_to_air"`
+	NextEpisodeToAir *EpisodeBrief `json:"next_episode_to_air"`
 	Networks         []struct {
 		Name          string `json:"name"`
 		ID            int    `json:"id"`
@@ -500,6 +489,35 @@ type ShowDetails struct {
 	ExternalIds ExternalIdsShow `json:"external_ids"`
 	Keywords    Keywords        `json:"keywords"`
 	Similar     ShowSimilar     `json:"similar"`
+}
+
+// The aired/upcoming episode markers tmdb returns on a show. Both are null on
+// shows that have not aired or have ended, hence the pointer.
+type EpisodeBrief struct {
+	AirDate       string `json:"air_date"`
+	EpisodeNumber int    `json:"episode_number"`
+	ID            int    `json:"id"`
+	Name          string `json:"name"`
+	Overview      string `json:"overview"`
+	SeasonNumber  int    `json:"season_number"`
+	StillPath     string `json:"still_path"`
+}
+
+func (e *EpisodeBrief) asMediaEpisode() *domain.MediaEpisode {
+	if e == nil {
+		return nil
+	}
+	me := domain.MediaEpisode{
+		SeasonNumber:  e.SeasonNumber,
+		EpisodeNumber: e.EpisodeNumber,
+		Name:          e.Name,
+	}
+	// An unparseable air date is not worth an error: the episode numbers are
+	// what callers place in time, the date only decorates them.
+	if airDate, err := time.Parse("2006-01-02", e.AirDate); err == nil {
+		me.AirDate = airDate
+	}
+	return &me
 }
 
 func (t *ShowDetails) AsMedia() domain.Media {
@@ -539,6 +557,17 @@ func (t *ShowDetails) AsMedia() domain.Media {
 			slog.Error("AsMedia: Failed to parse release date", "name", m.Name, "error", err)
 		}
 		m.Seasons = append(m.Seasons, ms)
+	}
+	// Aired/upcoming markers
+	m.LastEpisodeToAir = t.LastEpisodeToAir.asMediaEpisode()
+	m.NextEpisodeToAir = t.NextEpisodeToAir.asMediaEpisode()
+	// Creators
+	for _, v := range t.CreatedBy {
+		m.CreatedBy = append(m.CreatedBy, domain.MediaPerson{
+			ID:          v.ID,
+			Name:        v.Name,
+			ProfilePath: v.ProfilePath,
+		})
 	}
 	// Is show anime
 	for _, v := range t.Keywords.Results {

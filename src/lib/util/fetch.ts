@@ -2,6 +2,7 @@ import { goto } from "$app/navigation";
 import { resolve } from "$app/paths";
 import { clearWatcharrData } from "../logout";
 import { notify } from "./notify";
+import { t } from "@/lib/i18n";
 
 type ReqerParams = object;
 
@@ -273,7 +274,7 @@ export class Reqer {
 			if (err instanceof ReqerError) {
 				if (this.watcharrAuthed && err.response?.status === 401) {
 					console.error("Recieved 401 response, going to login.");
-					notify({ text: "Request Authorization Failed!", type: "error" });
+					notify({ text: t("notify.authFailed"), type: "error" });
 					clearWatcharrData();
 					goto(resolve("/login?again=1"));
 				}

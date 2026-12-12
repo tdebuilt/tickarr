@@ -36,7 +36,7 @@ func NewRouter(br *router.BaseRouter, service *Service, watchedProvider WatchedP
 
 func (r *Router) AddRoutes() {
 	discover := r.br.Router.Group("/discover").
-		Use(authmiddleware.AuthRequired(r.br.Cfg))
+		Use(authmiddleware.AuthRequired(r.br.Cfg), authmiddleware.WithLanguage(r.br.DB))
 
 	// Master discovery
 	discover.GET("", usermiddleware.WithUser(r.br.DB), router.WhereaboutsRequired(r.br.Cfg), router.PaginatedRequest(true), r.GetDiscover)
@@ -70,6 +70,7 @@ func (r *Router) GetDiscover(c *gin.Context) {
 	resp, err := r.service.Discover(req, domain.DiscoverRequestMeta{
 		PageParams: pp,
 		Region:     c.MustGet("userCountry").(string),
+		Language:   c.MustGet("userLanguage").(string),
 	})
 	if err != nil {
 		c.JSON(http.StatusBadRequest, router.ErrorResponse{Error: err.Error()})

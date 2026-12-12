@@ -5,6 +5,7 @@
 	import { req } from "@/lib/util/api";
 	import { ReqerError } from "@/lib/util/fetch";
 	import { notify } from "@/lib/util/notify";
+	import { t } from "@/lib/i18n";
 	import type { TwitchSettings } from "@/types";
 
 	interface Props {
@@ -20,13 +21,13 @@
 	function checkForm() {
 		let errs: string[] = [];
 		if (!cfg.clientId) {
-			errs.push("Client ID");
+			errs.push(t("server.twitch.clientId"));
 		}
 		if (!cfg.clientSecret) {
-			errs.push("Client Secret");
+			errs.push(t("server.twitch.clientSecret"));
 		}
 		if (errs.length > 0) {
-			error = `Missing required params: ${errs.join(", ")}`;
+			error = t("server.missingParams", { params: errs.join(", ") });
 		} else {
 			error = "";
 		}
@@ -40,20 +41,20 @@
 				await req.post(`/game/config`, cfg);
 				notify({
 					type: "success",
-					text: "Changes saved!",
+					text: t("server.changesSaved"),
 				});
 				onClose();
 			} catch (err) {
 				console.error("Failed to save twitch cfg!", err);
-				error = ReqerError.getMsg(err, "Failed to save");
+				error = ReqerError.getMsg(err, t("server.saveFailed"));
 			}
 		}
 	}
 </script>
 
 <Modal
-	title="Twitch Config"
-	desc="Setup your twitch application to enable game support."
+	title={t("server.twitch.title")}
+	desc={t("server.twitch.desc")}
 	{onClose}
 >
 	{#if error}
@@ -65,10 +66,13 @@
 			href="https://watcharr.app/docs/server_config/game-support-igdb"
 			target="_blank"
 		>
-			Learn how to configure this option at Watcharr Docs.
+			{t("server.twitch.docsLink")}
 		</a>
 
-		<Setting title="Client ID" desc="Twitch application Client ID.">
+		<Setting
+			title={t("server.twitch.clientId")}
+			desc={t("server.twitch.clientIdDesc")}
+		>
 			<input
 				type="text"
 				placeholder="yrbrrakvgbce99fzjsidkfoalsk9eee"
@@ -77,7 +81,10 @@
 				disabled={formDisabled}
 			/>
 		</Setting>
-		<Setting title="Client Secret" desc="Twitch application Client Secret.">
+		<Setting
+			title={t("server.twitch.clientSecret")}
+			desc={t("server.twitch.clientSecretDesc")}
+		>
 			<input
 				type="text"
 				placeholder="yrbralsodkfishfzpajdkflqoefeee"
@@ -87,7 +94,7 @@
 			/>
 		</Setting>
 		<div class="btns">
-			<button onclick={() => save()}>Save</button>
+			<button onclick={() => save()}>{t("server.save")}</button>
 		</div>
 	</SettingsList>
 </Modal>
@@ -126,7 +133,6 @@
 		width: 100%;
 		padding: 10px;
 		background-color: rgb(221, 48, 48);
-		text-transform: capitalize;
 		color: white;
 		margin-bottom: 15px;
 	}

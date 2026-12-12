@@ -3,6 +3,7 @@
 	import Icon from "@/lib/Icon.svelte";
 	import { store } from "@/store.svelte";
 	import { sortToReadable } from "./refiners";
+	import { t as tr } from "@/lib/i18n";
 
 	function triStateColor(b: boolean) {
 		if (b) {
@@ -34,25 +35,29 @@
 	{/snippet}
 
 	{#if store.activeFilters.type}
-		{#each store.activeFilters.type as t (t)}
-			<Chip body={t === "tv" ? "show" : t} bg="success" icon={filterIcon} />
+		{#each store.activeFilters.type as ty (ty)}
+			<Chip
+				body={tr(`misc.poster.types.${ty}` as never)}
+				bg="success"
+				icon={filterIcon}
+			/>
 		{/each}
 		{#each store.activeFilters.status as s (s)}
-			<Chip body={s} bg="success" icon={filterIcon} />
+			<Chip body={tr(`status.${s}` as never)} bg="success" icon={filterIcon} />
 		{/each}
 	{/if}
 
 	{#if store.activeFilters.meta}
 		{#if store.activeFilters.meta.thoughts != undefined}
 			<Chip
-				body="thoughts"
+				body={tr("nav.thoughts")}
 				bg={triStateColor(store.activeFilters.meta.thoughts)}
 				icon={store.activeFilters.meta.thoughts ? filterIcon : filterIconNeg}
 			/>
 		{/if}
 		{#if store.activeFilters.meta.rated != undefined}
 			<Chip
-				body="rated"
+				body={tr("nav.rated")}
 				bg={triStateColor(store.activeFilters.meta.rated)}
 				icon={store.activeFilters.meta.rated ? filterIcon : filterIconNeg}
 			/>

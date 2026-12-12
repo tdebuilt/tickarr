@@ -9,10 +9,11 @@ export default defineConfig({
 		sveltekit(),
 		SvelteKitPWA({
 			manifest: {
-				name: "Watcharr",
-				short_name: "Watcharr",
+				name: "Tickarr",
+				short_name: "Tickarr",
 				description: "Your movie and show watched list.",
-				background_color: "#f1da83",
+				background_color: "#E06C6C",
+				theme_color: "#E06C6C",
 				categories: ["entertainment"],
 				start_url: "/",
 				scope: "/",
@@ -34,10 +35,16 @@ export default defineConfig({
 						type: "image/png",
 					},
 					{
-						src: "/logo-sqre.png",
+						src: "/tickarr-maskable.png",
 						sizes: "512x512",
 						type: "image/png",
-						purpose: "any maskable",
+						purpose: "maskable",
+					},
+					{
+						src: "/tickarr-monochrome.png",
+						sizes: "512x512",
+						type: "image/png",
+						purpose: "monochrome",
 					},
 				],
 			},

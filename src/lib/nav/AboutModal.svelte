@@ -1,6 +1,7 @@
 <script lang="ts">
 	import Icon from "../Icon.svelte";
 	import Modal from "../Modal.svelte";
+	import { t } from "@/lib/i18n";
 
 	interface Props {
 		onClose: () => void;
@@ -9,34 +10,33 @@
 	let { onClose }: Props = $props();
 </script>
 
-<Modal title="About" {onClose} maxWidth="400px">
+<Modal title={t("account.about.title")} {onClose} maxWidth="400px">
 	<div class="content">
 		<div class="inner">
 			<p>
-				An open source project that helps you keep the content you are watching
-				or playing organized and places you in control.
+				{t("account.about.desc")}
 			</p>
 			<div class="horizontal-icon-list">
 				<a
-					href="https://github.com/sbondCo/Watcharr"
+					href="https://github.com/tdebuilt/tickarr"
 					target="_blank"
 					title="Github"
 				>
 					<Icon i="github" wh={60} />
-					Source<br />
-					Code
+					{t("account.about.sourceCodeLine1")}<br />
+					{t("account.about.sourceCodeLine2")}
 				</a>
 				<a
 					href="https://watcharr.app/"
 					target="_blank"
-					title="Watcharr Website & Documentation"
+					title={t("account.about.websiteTitle")}
 				>
 					<Icon i="website" wh={60} />
-					Website<br />
-					& Docs
+					{t("account.about.websiteLine1")}<br />
+					{t("account.about.websiteLine2")}
 				</a>
 			</div>
-			<h5 class="norm">Watcharr uses the following media databases:</h5>
+			<h5 class="norm">{t("account.about.databases")}</h5>
 			<div class="horizontal-icon-list">
 				<a href="https://www.themoviedb.org/" target="_blank" title="TMDB">
 					<Icon i="tmdb" wh={60} />
@@ -51,10 +51,10 @@
 				 as the branch should ensure this file is always accessible (but only as up to
 				 date as the current version) -->
 				<a
-					href="https://github.com/sbondCo/Watcharr/blob/v{__WATCHARR_VERSION__}/ATTRIBUTION.md"
+					href="https://github.com/tdebuilt/tickarr/blob/v{__WATCHARR_VERSION__}/ATTRIBUTION.md"
 					target="_blank"
 				>
-					See our attribution file.
+					{t("account.about.attribution")}
 				</a>
 			</h5>
 		</div>

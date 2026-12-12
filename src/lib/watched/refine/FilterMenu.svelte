@@ -5,6 +5,7 @@
 	import SwitchTri from "@/lib/SwitchTri.svelte";
 	import { store, clearActiveFilters } from "@/store.svelte";
 	import type { Filters } from "@/types";
+	import { t } from "@/lib/i18n";
 
 	interface Props extends Pick<MenuConfig, "trackEl"> {}
 
@@ -25,11 +26,11 @@
 
 <Menu width="200px" {trackEl}>
 	<div class="title">
-		<h4 class="norm sm-caps">type</h4>
+		<h4 class="norm sm-caps">{t("nav.type")}</h4>
 		{#if store.hasActiveFilters}
 			<button
 				class="plain"
-				use:tooltip={{ text: "Clear", pos: "left" }}
+				use:tooltip={{ text: t("nav.clear"), pos: "left" }}
 				onclick={() => {
 					clearActiveFilters();
 					window.scrollTo({ top: 0 });
@@ -44,64 +45,64 @@
 			class:active={store.activeFilters.type.includes("tv")}
 			onclick={() => filterClicked("type", "tv")}
 		>
-			SHOW
+			{t("nav.show")}
 		</button>
 		<button
 			class:active={store.activeFilters.type.includes("movie")}
 			onclick={() => filterClicked("type", "movie")}
 		>
-			MOVIE
+			{t("nav.movie")}
 		</button>
 		{#if store.serverFeatures?.games}
 			<button
 				class:active={store.activeFilters.type.includes("game")}
 				onclick={() => filterClicked("type", "game")}
 			>
-				GAME
+				{t("nav.game")}
 			</button>
 		{/if}
 	</div>
-	<h4 class="norm sm-caps">status</h4>
+	<h4 class="norm sm-caps">{t("nav.status")}</h4>
 	<button
 		class={`plain ${store.activeFilters.status.includes("planned") ? "on" : ""}`}
 		onclick={() => filterClicked("status", "planned")}
 	>
-		planned
+		{t("nav.planned")}
 	</button>
 	<button
 		class={`plain ${store.activeFilters.status.includes("watching") ? "on" : ""}`}
 		onclick={() => filterClicked("status", "watching")}
 	>
-		watching
+		{t("nav.watching")}
 		{#if store.serverFeatures?.games}
-			(playing)
+			({t("nav.playing")})
 		{/if}
 	</button>
 	<button
 		class={`plain ${store.activeFilters.status.includes("finished") ? "on" : ""}`}
 		onclick={() => filterClicked("status", "finished")}
 	>
-		finished
+		{t("nav.finished")}
 		{#if store.serverFeatures?.games}
-			(played)
+			({t("nav.played")})
 		{/if}
 	</button>
 	<button
 		class={`plain ${store.activeFilters.status.includes("hold") ? "on" : ""}`}
 		onclick={() => filterClicked("status", "hold")}
 	>
-		on hold
+		{t("nav.onHold")}
 	</button>
 	<button
 		class={`plain ${store.activeFilters.status.includes("dropped") ? "on" : ""}`}
 		onclick={() => filterClicked("status", "dropped")}
 	>
-		dropped
+		{t("nav.dropped")}
 	</button>
-	<h4 class="norm sm-caps">meta</h4>
+	<h4 class="norm sm-caps">{t("nav.meta")}</h4>
 	<div class="meta-filter">
 		<div class="tri">
-			<span>Thoughts</span>
+			<span>{t("nav.thoughts")}</span>
 			<SwitchTri
 				value={store.activeFilters.meta.thoughts}
 				onSwitch={(v) => {
@@ -112,7 +113,7 @@
 			/>
 		</div>
 		<div class="tri">
-			<span>Rated</span>
+			<span>{t("nav.rated")}</span>
 			<SwitchTri
 				value={store.activeFilters.meta.rated}
 				onSwitch={(v) => {

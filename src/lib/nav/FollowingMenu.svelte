@@ -2,6 +2,7 @@
 	import { store } from "@/store.svelte";
 	import Menu, { type MenuConfig } from "../Menu.svelte";
 	import { resolve } from "$app/paths";
+	import { t } from "@/lib/i18n";
 
 	interface Props extends Pick<MenuConfig, "trackEl" | "offsetPosForScroll"> {
 		close: () => void;
@@ -12,7 +13,7 @@
 
 <Menu width="180px" {trackEl} {offsetPosForScroll}>
 	{#if store.follows?.length > 0}
-		<h4 class="norm sm-caps">following</h4>
+		<h4 class="norm sm-caps">{t("nav.following")}</h4>
 		<div class="list">
 			{#each store.follows as f (f.followedUser.id)}
 				<a
@@ -26,9 +27,8 @@
 			{/each}
 		</div>
 	{:else}
-		<span class="menu-note" style="margin-top: 0;">
-			You are not following anyone.
-		</span>
+		<span class="menu-note" style="margin-top: 0;">{t("nav.notFollowing")}</span
+		>
 	{/if}
 </Menu>
 

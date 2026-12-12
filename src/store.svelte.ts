@@ -263,6 +263,12 @@ if (browser) {
  * to avoid the setters that would trigger a save right
  * after rehydrate.
  */
+// These run before the user's settings are loaded (and @/lib/i18n imports this
+// module), so pick the language from the browser.
+function restoreFailed(en: string, fr: string) {
+	return navigator.language.toLowerCase().startsWith("fr") ? fr : en;
+}
+
 function rehydrateStore() {
 	console.info("rehydrateStore: Running..");
 
@@ -291,7 +297,10 @@ function rehydrateStoreActiveSort() {
 		console.error("rehydrateStoreActiveSort: Failed!", err);
 		notify({
 			type: "error",
-			text: "Failed to restore ActiveSort!",
+			text: restoreFailed(
+				"Failed to restore ActiveSort!",
+				"Impossible de restaurer le tri !",
+			),
 			time: 10000,
 		});
 	}
@@ -337,7 +346,10 @@ function rehydrateStoreActiveFilters() {
 		console.error("rehydrateStoreActiveFilters: Failed!", err);
 		notify({
 			type: "error",
-			text: "Failed to restore ActiveFilters!",
+			text: restoreFailed(
+				"Failed to restore ActiveFilters!",
+				"Impossible de restaurer les filtres !",
+			),
 			time: 10000,
 		});
 	}
@@ -363,7 +375,10 @@ function rehydrateStoreTheme() {
 		console.error("rehydrateStoreTheme: Failed!", err);
 		notify({
 			type: "error",
-			text: "Failed to restore Theme!",
+			text: restoreFailed(
+				"Failed to restore Theme!",
+				"Impossible de restaurer le thème !",
+			),
 			time: 10000,
 		});
 	}
@@ -384,7 +399,10 @@ function rehydrateStoreDetailedView() {
 		console.error("rehydrateStoreDetailedView: Failed!", err);
 		notify({
 			type: "error",
-			text: "Failed to restore DetailedView!",
+			text: restoreFailed(
+				"Failed to restore DetailedView!",
+				"Impossible de restaurer la vue détaillée !",
+			),
 			time: 10000,
 		});
 	}

@@ -2,6 +2,7 @@
 	import { store } from "@/store.svelte";
 	import type { WLDetailedViewOption } from "@/types";
 	import Menu, { type MenuConfig } from "../Menu.svelte";
+	import { t } from "@/lib/i18n";
 
 	interface Props extends Pick<MenuConfig, "trackEl" | "offsetPosForScroll"> {}
 
@@ -18,54 +19,54 @@
 </script>
 
 <Menu width="200px" {trackEl} {offsetPosForScroll}>
-	<h4 class="norm sm-caps">Shown Details</h4>
+	<h4 class="norm sm-caps">{t("nav.shownDetails")}</h4>
 	<button
 		class={`plain ${store.wlDetailedView?.includes("type") ? "on" : ""}`}
 		onclick={() => detailClicked("type")}
 	>
-		Type
+		{t("nav.typeDetail")}
 	</button>
 	<button
 		class={`plain ${store.wlDetailedView?.includes("statusRating") ? "on" : ""}`}
 		onclick={() => detailClicked("statusRating")}
 	>
-		Rating
+		{t("nav.rating")}
 	</button>
 	<button
 		class={`plain ${store.wlDetailedView?.includes("status") ? "on" : ""}`}
 		onclick={() => detailClicked("status")}
 	>
-		Status
+		{t("nav.statusDetail")}
 	</button>
 	<button
 		class={`plain ${store.wlDetailedView?.includes("lastWatched") ? "on" : ""}`}
 		onclick={() => detailClicked("lastWatched")}
 	>
-		Watching Season
+		{t("nav.watchingSeason")}
 	</button>
 	<button
 		class={`plain ${store.wlDetailedView?.includes("dateAdded") ? "on" : ""}`}
 		onclick={() => detailClicked("dateAdded")}
 	>
-		Date Added
+		{t("nav.dateAdded")}
 	</button>
 	<button
 		class={`plain ${store.wlDetailedView?.includes("dateModified") ? "on" : ""}`}
 		onclick={() => detailClicked("dateModified")}
 	>
-		Date Modified
+		{t("nav.dateModified")}
 	</button>
 	<button
 		class={`plain ${store.wlDetailedView?.includes("mediaReleaseDate") ? "on" : ""}`}
 		onclick={() => detailClicked("mediaReleaseDate")}
 	>
-		Media Release
+		{t("nav.mediaReleaseDate")}
 	</button>
 	<button
 		class={`plain ${store.wlDetailedView?.includes("mediaRating") ? "on" : ""}`}
 		onclick={() => detailClicked("mediaRating")}
 	>
-		Media Rating
+		{t("nav.mediaRating")}
 	</button>
 </Menu>
 

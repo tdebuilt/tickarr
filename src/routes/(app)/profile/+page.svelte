@@ -4,13 +4,13 @@
 	import Stat from "@/lib/stats/Stat.svelte";
 	import Stats from "@/lib/stats/Stats.svelte";
 	import { req } from "@/lib/util/api";
-	import { getOrdinalSuffix, monthsShort } from "@/lib/util/helpers";
 	import { store } from "@/store.svelte";
 	import { type Image, type Profile } from "@/types";
 	import { notify } from "@/lib/util/notify";
 	import UserAvatar from "@/lib/img/UserAvatar.svelte";
 	import { ReqerError } from "@/lib/util/fetch";
 	import { resolve } from "$app/paths";
+	import { t, type TranslationKey } from "@/lib/i18n";
 
 	let user = $derived(store.userInfo);
 	let getProfilePromise = $state(getProfile());
@@ -20,9 +20,9 @@
 	}
 
 	function formatDate(d: Date) {
-		return `${d.getDate()}${getOrdinalSuffix(d.getDate())} ${
-			monthsShort[d.getMonth()]
-		} ${d.getFullYear()}`;
+		const locales: Record<string, string> = { de: "de-DE", fr: "fr-FR" };
+		const locale = locales[store.userSettings?.language ?? ""] ?? "en-US";
+		return new Intl.DateTimeFormat(locale, { dateStyle: "medium" }).format(d);
 	}
 
 	function updateBio(
@@ -33,19 +33,19 @@
 			console.warn("updateBio called without any value", newBio);
 			return;
 		}
-		const nid = notify({ text: "Updating Bio", type: "loading" });
+		const nid = notify({ text: t("profile.updatingBio"), type: "loading" });
 		req
 			.post("/user/bio", { newBio: newBio })
 			.then(() => {
 				if (user) {
 					user.bio = newBio;
-					notify({ id: nid, text: "Updated Bio", type: "success" });
+					notify({ id: nid, text: t("profile.updatedBio"), type: "success" });
 				}
 			})
 			.catch((err) => {
 				notify({
 					id: nid,
-					text: ReqerError.getMsg(err, "Failed to update bio"),
+					text: ReqerError.getMsg(err, t("profile.failedBio")),
 					type: "error",
 				});
 			});
@@ -57,7 +57,7 @@
 			console.error("avatarDropped: no file found");
 			return;
 		}
-		const nid = notify({ text: "Uploading avatar", type: "loading" });
+		const nid = notify({ text: t("profile.uploadingAvatar"), type: "loading" });
 		const fd = new FormData();
 		fd.append("avatar", files[0]);
 		req
@@ -65,14 +65,18 @@
 			.then((r) => {
 				if (user) {
 					user.avatar = r;
-					notify({ id: nid, text: "Avatar Uploaded", type: "success" });
+					notify({
+						id: nid,
+						text: t("profile.avatarUploaded"),
+						type: "success",
+					});
 				}
 			})
 			.catch((err) => {
 				console.error("uploading avatar failed", err);
 				notify({
 					id: nid,
-					text: ReqerError.getMsg(err, "Failed to upload avatar"),
+					text: ReqerError.getMsg(err, t("profile.failedAvatar")),
 					type: "error",
 				});
 			});
@@ -84,7 +88,7 @@
 	 */
 	function toFormattedTimeLong(m: number) {
 		// Considers a 30 days long month
-		const countInMinutes = [
+		const countInMinutes: ["month" | "week" | "day" | "hour", number][] = [
 			["month", 43200],
 			["week", 10080],
 			["day", 1440],
@@ -96,18 +100,23 @@
 			tmp = Math.floor(m / (c[1] as number));
 
 			// Ignore fields with fewer than 1 unit
-			if (tmp) ansString += `${tmp} ${c[0]}${tmp >= 2 ? "s, " : ", "}`;
+			if (tmp) {
+				const unit = t(
+					`profile.${tmp >= 2 ? `${c[0]}s` : c[0]}` as TranslationKey,
+				);
+				ansString += `${tmp} ${unit}, `;
+			}
 			m -= tmp * (c[1] as number);
 		}
 		if (!ansString) {
-			return "0 hours";
+			return `0 ${t("profile.hours")}`;
 		}
 		return ansString.slice(0, -2);
 	}
 </script>
 
 <svelte:head>
-	<title>My Profile</title>
+	<title>{t("profile.title")}</title>
 </svelte:head>
 
 <div class="content">
@@ -117,13 +126,13 @@
 			<div>
 				<h2 title={user?.username}>
 					<span style="font-weight: normal; font-variant: all-small-caps;"
-						>Hey</span
+						>{t("profile.greeting")}</span
 					>
 					{user?.username}
 				</h2>
 				<textarea
 					rows="1"
-					placeholder="my bio"
+					placeholder={t("profile.bioPlaceholder")}
 					onblur={updateBio}
 					value={user?.bio}></textarea>
 			</div>
@@ -133,27 +142,38 @@
 			{#await getProfilePromise}
 				<Spinner />
 			{:then profile}
-				<Stat name="Joined" value={formatDate(new Date(profile.joined))} />
-				<Stat name="Movies Watched" value={profile.moviesWatched} large />
-				<Stat name="Shows Watched" value={profile.showsWatched} large />
 				<Stat
-					name="Watching Movies"
+					name={t("profile.joined")}
+					value={formatDate(new Date(profile.joined))}
+				/>
+				<Stat
+					name={t("profile.moviesWatched")}
+					value={profile.moviesWatched}
+					large
+				/>
+				<Stat
+					name={t("profile.showsWatched")}
+					value={profile.showsWatched}
+					large
+				/>
+				<Stat
+					name={t("profile.watchingMovies")}
 					value={toFormattedTimeLong(profile.moviesWatchedRuntime)}
 				/>
 				<Stat
-					name="Watching Shows"
+					name={t("profile.watchingShows")}
 					value={toFormattedTimeLong(profile.showsWatchedRuntime)}
-					disc="This is very inaccurate 🚀"
+					disc={t("profile.inaccurateRuntime")}
 				/>
 			{:catch err}
-				<Error error={err} pretty="Failed to get stats!" />
+				<Error error={err} pretty={t("profile.failedStats")} />
 			{/await}
 		</Stats>
 
 		<div style="margin-top: 10px;">
 			<!-- Temporary link to settings, since we just moved them to
 			 another page, can remove this later. -->
-			<a href={resolve("/settings")}>Looking for settings?</a>
+			<a href={resolve("/settings")}>{t("profile.lookingForSettings")}</a>
 		</div>
 	</div>
 </div>

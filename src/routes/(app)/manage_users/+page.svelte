@@ -2,8 +2,7 @@
 	import Icon from "@/lib/Icon.svelte";
 	import Spinner from "@/lib/Spinner.svelte";
 	import {
-		getOrdinalSuffix,
-		monthsShort,
+		shortDate,
 		userHasPermission,
 	} from "@/lib/util/helpers";
 	import { UserPermission, type ManagedUser } from "@/types";
@@ -11,6 +10,7 @@
 	import EditUserModal from "./modals/EditUserModal.svelte";
 	import UserTypeIcon from "@/lib/user/UserTypeIcon.svelte";
 	import Error from "@/lib/Error.svelte";
+	import { t } from "@/lib/i18n";
 
 	const currentYear = new Date(Date.now()).getFullYear();
 
@@ -24,9 +24,9 @@
 
 <div class="content">
 	<div class="inner">
-		<h2>User Management</h2>
+		<h2>{t("server.users.title")}</h2>
 		<h5 class="norm">
-			Take control and manage all the users using your server.
+			{t("server.users.desc")}
 		</h5>
 
 		{#await getUsers()}
@@ -35,9 +35,9 @@
 			<table>
 				<thead>
 					<tr>
-						<th>Name</th>
-						<th>Private</th>
-						<th>Joined</th>
+						<th>{t("server.users.name")}</th>
+						<th>{t("server.users.private")}</th>
+						<th>{t("server.users.joined")}</th>
 						<th></th>
 					</tr>
 				</thead>
@@ -50,17 +50,15 @@
 									<UserTypeIcon type={u.type} />
 									{u.username}
 									{#if userHasPermission(u.permissions, UserPermission.PERM_ADMIN)}
-										<span class="tag">Admin</span>
+										<span class="tag">{t("server.users.admin")}</span>
 									{/if}
 								</div>
 							</td>
-							<td>{u.private === true ? "Yes" : "No"}</td>
 							<td>
-								{joinDate.getDate()}{getOrdinalSuffix(joinDate.getDate())}
-								{monthsShort[joinDate.getMonth()]}
-								{joinDate.getFullYear() === currentYear
-									? ""
-									: `'${String(joinDate.getFullYear()).substring(2, 4)}`}</td
+								{u.private === true ? t("server.users.yes") : t("server.users.no")}
+							</td>
+							<td>
+								{shortDate(joinDate, joinDate.getFullYear() === currentYear ? "none" : "short")}</td
 							>
 							<td>
 								<button class="plain" on:click={() => (editingUser = u)}>
@@ -82,7 +80,7 @@
 				/>
 			{/if}
 		{:catch err}
-			<Error error={err} pretty="Failed to fetch users!" />
+			<Error error={err} pretty={t("server.users.fetchFailed")} />
 		{/await}
 	</div>
 </div>

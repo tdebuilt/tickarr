@@ -8,6 +8,9 @@ type ContentDetailsResponse struct {
 
 type PersonCreditsResponse struct {
 	Credits []Media `json:"credits,omitempty"`
+	// Behind the camera: directing, creating, writing. Kept apart from
+	// Credits so the classic page, which only knows acting, is unchanged.
+	Crew []Media `json:"crew,omitempty"`
 }
 
 type PersonDetailsResponse struct {

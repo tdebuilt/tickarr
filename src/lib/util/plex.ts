@@ -64,7 +64,7 @@ export function preparePlexAuth(): Plex {
 
 	const win = window.open(
 		"",
-		"Continue to Watcharr With Plex",
+		"Continue to Tickarr With Plex",
 		`scrollbars=yes, width=${w}, height=${h}, top=${top}, left=${left}`,
 	);
 	if (win) {
@@ -77,14 +77,14 @@ export function preparePlexAuth(): Plex {
 				// So plex api returns json.
 				Accept: "application/json",
 				// Plex product specific headers:
-				"X-Plex-Product": "Watcharr",
+				"X-Plex-Product": "Tickarr",
 				"X-Plex-Client-Identifier": clientId,
 				"X-Plex-Version": "Plex OAuth",
 				"X-Plex-Model": "Plex OAuth",
 				"X-Plex-Platform": "Firefox",
 				"X-Plex-Platform-Version": "123.0",
 				"X-Plex-Device": "Windows",
-				"X-Plex-Device-Name": "Watcharr",
+				"X-Plex-Device-Name": "Tickarr",
 			},
 			clientId,
 		};
@@ -98,7 +98,7 @@ export async function doPlexLogin({
 	clientId,
 }: Plex): Promise<PlexPin> {
 	const pin = await getPlexPin(headers);
-	win.location.href = `https://app.plex.tv/auth/#!?clientID=${clientId}&code=${pin.code}&context=Watcharr&context[device][device]=${headers["X-Plex-Device"]}&context[device][deviceName]=${headers["X-Plex-Device-Name"]}&context[device][platform]=${headers["X-Plex-Platform"]}&context[device][platformVersion]=${headers["X-Plex-Platform-Version"]}&context[device][product]=${headers["X-Plex-Product"]}`;
+	win.location.href = `https://app.plex.tv/auth/#!?clientID=${clientId}&code=${pin.code}&context=Tickarr&context[device][device]=${headers["X-Plex-Device"]}&context[device][deviceName]=${headers["X-Plex-Device-Name"]}&context[device][platform]=${headers["X-Plex-Platform"]}&context[device][platformVersion]=${headers["X-Plex-Platform-Version"]}&context[device][product]=${headers["X-Plex-Product"]}`;
 	return pin;
 }
 

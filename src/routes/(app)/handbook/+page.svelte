@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from "@/lib/i18n";
 	import { pushState } from "$app/navigation";
 	import { page } from "$app/state";
 	import {
@@ -7,6 +8,7 @@
 		type HandbookEntry,
 	} from "@/lib/handbook/entries";
 	import Icon from "@/lib/Icon.svelte";
+	import { entryComponent } from "@/lib/handbook/entries-fork";
 
 	let isOnHandbookRoute: boolean = $derived(page.route.id == "/(app)/handbook");
 	let active: HandbookEntryId | undefined = $derived.by(() => {
@@ -51,10 +53,19 @@
 		// eslint-disable-next-line svelte/no-navigation-without-resolve
 		pushState(url, page.state);
 	}
+
+	/** Entry titles live in the translations, keyed by id. */
+	function entryTitle(id: string): string {
+		return t(`handbook.entries.${id}` as never);
+	}
 </script>
 
 <svelte:head>
-	<title>{activeEntry ? `${activeEntry.title} - ` : ""}Handbook</title>
+	<title
+		>{activeEntry ? `${entryTitle(activeEntry.id)} - ` : ""}{t(
+			"handbook.title",
+		)}</title
+	>
 </svelte:head>
 
 <div class="content">
@@ -64,41 +75,36 @@
 				<div class="top-bar">
 					<button class="back" onclick={() => setActive(undefined)}>
 						<Icon i="chevron" facing="left" wh={18} />
-						<span>Back</span>
+						<span>{t("handbook.back")}</span>
 					</button>
 
-					<span class="title">{activeEntry.title}</span>
+					<span class="title">{entryTitle(activeEntry.id)}</span>
 				</div>
 
-				{#await activeEntry.comp() then module}
+				{#await entryComponent(activeEntry) then module}
 					{@const EntryComponent = module.default}
 					<EntryComponent />
 				{:catch error}
-					<p>Couldn't load component: {error.message}</p>
+					<p>{t("handbook.loadFailed", { error: error.message })}</p>
 				{/await}
 			{:else}
 				<h2 class="norm">
 					<!-- NOTE for later self: This page is in beta since its navigation is slightly broken.
 					 after sveltekit v3 migration we should be able to fix the shallow routing with the new goto func. -->
-					Welcome to your handbook. <span style="font-size: 12px">Beta</span>
+					{t("handbook.welcome")}
+					<span style="font-size: 12px">{t("handbook.beta")}</span>
 				</h2>
 
-				<p>
-					Inside, you will find useful information in regard to using Watcharr.
-				</p>
-				<p>
-					Part of Watcharr's mission is to be extra user-friendly (aka
-					intuitive), so hopefully you don't need to reference guides much, but
-					they may come in handy, which is why this handbook was made.
-				</p>
+				<p>{t("handbook.intro1")}</p>
+				<p>{t("handbook.intro2")}</p>
 
 				<div class="entries">
 					{#each entries as group (group.title)}
-						<h2 class="plain">{group.title}</h2>
+						<h2 class="plain">{t(`handbook.groups.${group.title}`)}</h2>
 						<div class="btns">
 							{#each group.entries as ent (ent.id)}
 								<button class:plain={true} onclick={() => setActive(ent.id)}>
-									{ent.title}
+									{entryTitle(ent.id)}
 								</button>
 							{/each}
 						</div>
