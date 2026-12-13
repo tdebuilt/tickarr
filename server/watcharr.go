@@ -459,6 +459,17 @@ func runUI() {
 	}
 }
 
+// revalidateByDefault makes browsers check the files whose name never changes
+// (pages, manifest, icons). The UI server sends them without Cache-Control, and
+// a browser then keeps them for a while of its own choosing: days, for old ones.
+// Hashed files already come with their own header.
+func revalidateByDefault(r *http.Response) error {
+	if r.Header.Get("Cache-Control") == "" {
+		r.Header.Set("Cache-Control", "no-cache")
+	}
+	return nil
+}
+
 // Reverse proxy to socket.
 func socketReverseProxy(p string) gin.HandlerFunc {
 	target := &url.URL{Scheme: "http", Host: "whatever"}
@@ -472,6 +483,7 @@ func socketReverseProxy(p string) gin.HandlerFunc {
 				return (&net.Dialer{}).DialContext(ctx, "unix", p)
 			},
 		},
+		ModifyResponse: revalidateByDefault,
 	}
 
 	return func(c *gin.Context) {

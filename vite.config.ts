@@ -8,6 +8,9 @@ export default defineConfig({
 	plugins: [
 		sveltekit(),
 		SvelteKitPWA({
+			// Not Watcharr's file names: browsers that ran it at the same address
+			// still hold its manifest and icons in cache.
+			manifestFilename: "tickarr.webmanifest",
 			manifest: {
 				name: "Tickarr",
 				short_name: "Tickarr",
@@ -20,17 +23,17 @@ export default defineConfig({
 				display: "standalone",
 				icons: [
 					{
-						src: "/logo-sqre-144.png",
+						src: "/tickarr-144.png",
 						sizes: "144x144",
 						type: "image/png",
 					},
 					{
-						src: "/logo-sqre-192.png",
+						src: "/tickarr-192.png",
 						sizes: "192x192",
 						type: "image/png",
 					},
 					{
-						src: "/logo-sqre.png",
+						src: "/tickarr-512.png",
 						sizes: "512x512",
 						type: "image/png",
 					},

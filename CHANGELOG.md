@@ -1,3 +1,10 @@
+# Tickarr [1.0.2] - 2026-12-13
+
+## Fixed
+
+- Browsers that had opened Watcharr at the same address kept offering to install it, with its name and
+  icon. The manifest and the icons have new names, and browsers now check for a newer version of them.
+
 # Tickarr [1.0.1] - 2026-12-13
 
 ## Fixed
