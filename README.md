@@ -23,6 +23,14 @@ What Tickarr adds:
   watched in your list every 15 minutes. Read only: nothing is written back. See
   [`docs/sync.md`](docs/sync.md).
 
+<p>
+  <img src="docs/images/mobile-list.png" alt="Your shows, with the next episode to watch" width="240">
+  <img src="docs/images/mobile-add.png" alt="Browse grid to add titles" width="240">
+  <img src="docs/images/mobile-schedule.png" alt="Airing schedule" width="240">
+</p>
+
+The mobile interface, with invented titles.
+
 ## Install
 
 Tickarr runs as a single container and keeps everything (database and cache) in `./data`.
@@ -74,3 +82,5 @@ interface, the translations or the syncs belongs [here](https://github.com/tdebu
 GPL-3.0, like Watcharr: see [`LICENSE`](LICENSE). Watcharr © sbondCo and contributors. Tickarr changes ©
 2026 tdelix. Tickarr is not affiliated with Watcharr or sbondCo. Credits for the libraries and data
 sources: [`ATTRIBUTION.md`](ATTRIBUTION.md).
+
+More from the same author: [github.com/tdebuilt](https://github.com/tdebuilt).
