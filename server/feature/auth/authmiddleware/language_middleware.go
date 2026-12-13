@@ -16,7 +16,8 @@ import (
 func WithLanguage(db *gorm.DB) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		language := "en"
-		var stored *string
+		// A struct, not a bare *string: gorm fails to scan a NULL into the latter.
+		var stored struct{ Language *string }
 		err := db.
 			Model(&entity.User{}).
 			Select("language").
@@ -25,8 +26,8 @@ func WithLanguage(db *gorm.DB) gin.HandlerFunc {
 			Error
 		if err != nil {
 			slog.Error("WithLanguage: Query failed, using en", "error", err)
-		} else if stored != nil && *stored != "" {
-			language = *stored
+		} else if stored.Language != nil && *stored.Language != "" {
+			language = *stored.Language
 		}
 		c.Set("userLanguage", language)
 		c.Next()

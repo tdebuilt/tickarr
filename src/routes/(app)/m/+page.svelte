@@ -908,7 +908,7 @@
 							<span class="tick"
 								>{busy[media.watched?.id ?? -1] ? "…" : "✓"}</span
 							>
-							<span class="legend">{t("m.list.seen")}</span>
+							<span class="legend">{t("m.list.markShort")}</span>
 						</button>
 					{/if}
 				</li>

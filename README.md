@@ -48,7 +48,7 @@ services:
 ```
 
 Run `docker compose up -d`, open `http://<host>:3080` and create the admin account. Pin a version tag
-(for example `ghcr.io/tdebuilt/tickarr:v1.0.0`) rather than `latest` if you want to choose when to update.
+(for example `ghcr.io/tdebuilt/tickarr:v1.0.1`) rather than `latest` if you want to choose when to update.
 Images are built for `linux/amd64` and `linux/arm64`.
 
 Server settings (TMDB key, IGDB, Jellyfin, proxy authentication, …) are the same as Watcharr's: see the

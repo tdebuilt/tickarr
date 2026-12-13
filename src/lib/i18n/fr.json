@@ -1282,6 +1282,8 @@
 			"behind": "· {n} en retard",
 			"addToList": "＋ Ajouter à ma liste",
 			"season": "Saison {n}",
+			"oneSeason": "{n} saison",
+			"seasons": "{n} saisons",
 			"eps": "{n} ép.",
 			"markSeason": "Marquer la saison vue",
 			"markUnseen": "Marquer non vu",
@@ -1428,6 +1430,7 @@
 			"markEp": "Marquer {ep} comme vu",
 			"markNext": "Marquer l'épisode suivant comme vu",
 			"seen": "Vu",
+			"markShort": "Vu",
 			"people": "Personnes",
 			"searching": "Recherche…"
 		}

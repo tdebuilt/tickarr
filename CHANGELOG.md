@@ -1,3 +1,11 @@
+# Tickarr [1.0.1] - 2026-12-13
+
+## Fixed
+
+- TMDB titles, overviews and credits came in English whatever the user's language.
+- The number of seasons was in French in the English mobile interface.
+- The label of the round button in the mobile list was too wide in English.
+
 # Tickarr [1.0.0] - 2026-12-12
 
 First release of Tickarr, a fork of Watcharr 4.5.1 (upstream entries follow below).

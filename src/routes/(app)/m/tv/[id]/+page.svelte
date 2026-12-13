@@ -513,8 +513,10 @@
 								media.releaseDate,
 							).getFullYear()}{#if ended && media.releaseDateLast}–{new Date(
 									media.releaseDateLast,
-								).getFullYear()}{/if} ·
-						{/if}{seasons.length} saison{seasons.length > 1 ? "s" : ""}
+								).getFullYear()}{/if} ·{" "}
+						{/if}{t(seasons.length > 1 ? "m.tv.seasons" : "m.tv.oneSeason", {
+							n: seasons.length,
+						})}
 						{#if ratingOutOfTen(media.rating)}
 							· ★ {ratingOutOfTen(media.rating)}{#if media.ratingCount}
 								<span class="votes">({media.ratingCount})</span>{/if}
