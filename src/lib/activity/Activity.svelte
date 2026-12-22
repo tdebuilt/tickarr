@@ -1,18 +1,24 @@
 <script lang="ts">
-	import { type Activity, ActivityCreatedBy } from "@/types";
-	import { seasonAndEpToReadable } from "../util/helpers";
+	import {
+		type Activity,
+		ActivityCreatedBy,
+		type SupportedMedia,
+		type WatchedStatus,
+	} from "@/types";
+	import { seasonAndEpToReadable, statusToReadable } from "../util/helpers";
 	import { t } from "@/lib/i18n";
 	import { store } from "@/store.svelte";
 	import ActivityEditor from "./ActivityEditor.svelte";
 	import ActivityIcon from "./ActivityIcon.svelte";
-	import CountBadge from "../generic/CountBadge.svelte";
+	import CountBadge from "@/lib/generic/CountBadge.svelte";
 
 	interface Props {
 		activity: Activity[] | undefined;
+		type: SupportedMedia;
 		onRemoved: (activity: Activity) => void;
 	}
 
-	let { activity = undefined, onRemoved }: Props = $props();
+	let { activity = undefined, type, onRemoved }: Props = $props();
 
 	let clickedActivity: Activity | undefined = $state();
 	let groupedActivities: { [index: string]: Activity[] } = $derived(
@@ -31,7 +37,7 @@
 
 	function status(value: string | undefined) {
 		return value
-			? t(`status.${value.toLowerCase()}` as never)
+			? statusToReadable(value as WatchedStatus, type)
 			: t("common.unknown");
 	}
 
@@ -291,6 +297,12 @@
 							<ActivityIcon
 								icon="play"
 								tooltipText={t("activity.countsAsPlay")}
+							/>
+						{/if}
+						{#if a.note}
+							<ActivityIcon
+								icon="file-tray-full"
+								tooltipText={t("activity.hasNote")}
 							/>
 						{/if}
 					</li>

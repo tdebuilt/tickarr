@@ -860,30 +860,5 @@
 				margin-top: 3px;
 			}
 		}
-
-		/* Same style as DropFileButton for the buttons that don't need file support */
-		button {
-			display: flex;
-			flex-flow: column;
-			justify-content: center;
-			align-items: center;
-			gap: 10px;
-			height: 180px;
-			padding: 20px;
-			background-color: $accent-color;
-			border: unset;
-			border-radius: 10px;
-			user-select: none;
-			transition: 180ms ease-in-out;
-			color: $text-color;
-			fill: $text-color;
-
-			&:hover,
-			&.dragging-over {
-				fill: $bg-color;
-				color: $bg-color;
-				background-color: $accent-color-hover;
-			}
-		}
 	}
 </style>

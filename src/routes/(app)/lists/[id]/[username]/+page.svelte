@@ -245,13 +245,6 @@
 		width: max-content;
 	}
 
-	textarea {
-		border: 0;
-		padding: 0;
-		resize: none;
-		text-overflow: ellipsis;
-	}
-
 	.basic-ctr {
 		min-width: 200px;
 		max-width: 300px;
@@ -274,12 +267,9 @@
 		}
 
 		span {
+			@include line-clamp(2);
 			font-family: monospace;
-			overflow: hidden;
 			text-overflow: ellipsis;
-			display: -webkit-box;
-			-webkit-line-clamp: 2;
-			-webkit-box-orient: vertical;
 		}
 	}
 

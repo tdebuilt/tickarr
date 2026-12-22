@@ -1,10 +1,7 @@
 <script lang="ts">
 	import Icon from "@/lib/Icon.svelte";
 	import Spinner from "@/lib/Spinner.svelte";
-	import {
-		shortDate,
-		userHasPermission,
-	} from "@/lib/util/helpers";
+	import { shortDate, userHasPermission } from "@/lib/util/helpers";
 	import { UserPermission, type ManagedUser } from "@/types";
 	import { req } from "@/lib/util/api";
 	import EditUserModal from "./modals/EditUserModal.svelte";
@@ -55,10 +52,15 @@
 								</div>
 							</td>
 							<td>
-								{u.private === true ? t("server.users.yes") : t("server.users.no")}
+								{u.private === true
+									? t("server.users.yes")
+									: t("server.users.no")}
 							</td>
 							<td>
-								{shortDate(joinDate, joinDate.getFullYear() === currentYear ? "none" : "short")}</td
+								{shortDate(
+									joinDate,
+									joinDate.getFullYear() === currentYear ? "none" : "short",
+								)}</td
 							>
 							<td>
 								<button class="plain" on:click={() => (editingUser = u)}>
@@ -150,10 +152,6 @@
 				overflow: hidden;
 				white-space: nowrap;
 				text-overflow: ellipsis;
-			}
-
-			& > div:not(:first-of-type) {
-				margin-top: 30px;
 			}
 
 			@media screen and (max-width: 740px) {

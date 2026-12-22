@@ -127,7 +127,11 @@
 			"Crew": "Crew",
 			"Lighting": "Lighting",
 			"Creator": "Creator"
-		}
+		},
+		"book": "Book",
+		"failedBook": "Failed to load book!",
+		"authors": "Authors",
+		"works": "Works"
 	},
 	"rating": {
 		"ratingTooltip": "Rating: {rating} out of 10 (based on {votes} votes)",
@@ -156,14 +160,16 @@
 		"finished": "Finished",
 		"played": "Played",
 		"hold": "On hold",
-		"dropped": "Dropped"
+		"dropped": "Dropped",
+		"read": "Read",
+		"reading": "Reading"
 	},
 	"activity": {
 		"title": "Activity",
 		"empty": "You Have No Activity!",
 		"automatedBecause": "Automated because {reason}",
 		"completedAutomation": "Completed by an automation.",
-		"countsAsPlay": "Counts as a Play.",
+		"countsAsPlay": "Counts as a completion.",
 		"messages": {
 			"added": "Added to Watched List",
 			"removed": "Removed from Watched List",
@@ -206,7 +212,8 @@
 			"plexImport": "Plex Import",
 			"plexSync": "Plex Sync",
 			"siloSync": "Silo Sync"
-		}
+		},
+		"hasNote": "Has a note."
 	},
 	"content": {
 		"unknown": "Unknown",
@@ -232,7 +239,9 @@
 			"description": "This will delete {content} from your main list. Data will be lost.",
 			"confirm": "Remove from my main list"
 		},
-		"deleteError": "The deletion callback no longer exists, so we couldn't delete this. Please try again."
+		"deleteError": "The deletion callback no longer exists, so we couldn't delete this. Please try again.",
+		"read": "Read",
+		"reads": "Reads"
 	},
 	"common": {
 		"unknown": "Unknown",
@@ -293,7 +302,8 @@
 		"meta": "meta",
 		"thoughts": "Thoughts",
 		"rated": "Rated",
-		"mySettings": "Settings"
+		"mySettings": "Settings",
+		"book": "BOOK"
 	},
 	"account": {
 		"form": {
@@ -689,7 +699,8 @@
 				"movie": "movie",
 				"tv": "show",
 				"game": "game",
-				"tv_episode": "episode"
+				"tv_episode": "episode",
+				"book": "book"
 			},
 			"rating": "Rating",
 			"status": "Status",
@@ -700,7 +711,8 @@
 			"movies": "Movies",
 			"shows": "TV Shows",
 			"games": "Games",
-			"people": "People"
+			"people": "People",
+			"books": "Books"
 		},
 		"region": {
 			"select": "Select a country",
@@ -763,7 +775,9 @@
 			"jellyfinWebhookDesc": "Do you want to enable Jellyfin Webhook support?",
 			"jellyfinWebhookEndpoint": "Jellyfin Webhook Endpoint",
 			"jellyfinWebhookEndpointDesc": "This is the address you should use when creating the webhook in Jellyfin. Depending on your setup, you may need to alter the hostname. This address contains a secret key, don't share it with others!",
-			"jellyfinWebhookEndpointError": "Error: Please try reloading the page OR re-toggling the webhook setting to get the address!"
+			"jellyfinWebhookEndpointError": "Error: Please try reloading the page OR re-toggling the webhook setting to get the address!",
+			"tmdbToken": "TMDB Read Access Token",
+			"tmdbTokenDesc": "Provide your own TMDB Read Access Token (v4 Bearer Token). This will be used instead of the API Key if provided."
 		},
 		"services": {
 			"title": "Services",

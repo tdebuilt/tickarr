@@ -74,6 +74,10 @@ type ServerConfig struct {
 	// If unprovided, the default Watcharr API key will be used.
 	TMDB_KEY string `json:",omitempty"`
 
+	// Optional: Provide your own TMDB Read Access Token.
+	// If provided, this will be used instead of the API Key for authentication.
+	TMDB_READ_ACCESS_TOKEN string `json:",omitempty"`
+
 	// Optional: Point to Plex install to enable plex features.
 	PLEX_HOST string `json:",omitempty"`
 
@@ -113,7 +117,8 @@ type ServerConfig struct {
 
 	SONARR []cfgmodel.SonarrSettings `json:",omitempty"`
 	RADARR []cfgmodel.RadarrSettings `json:",omitempty"`
-	TWITCH igdb.IGDB                 `json:",omitzero"`
+
+	TWITCH igdb.IGDB `json:",omitzero"`
 
 	// Optional: Schedule for tasks.
 	TASK_SCHEDULE map[string]int `json:",omitempty"`
@@ -154,6 +159,7 @@ func (c *ServerConfig) GetSafe() ServerConfig {
 		JELLYFIN_WEBHOOK_KEY:     c.JELLYFIN_WEBHOOK_KEY,
 		USE_EMBY:                 c.USE_EMBY,
 		TMDB_KEY:                 c.TMDB_KEY,
+		TMDB_READ_ACCESS_TOKEN:   c.TMDB_READ_ACCESS_TOKEN,
 		PLEX_HOST:                c.PLEX_HOST,
 		PLEX_MACHINE_ID:          c.PLEX_MACHINE_ID,
 		DEBUG:                    c.DEBUG,
@@ -187,6 +193,8 @@ func (c *ServerConfig) Get(s string) (ServerConfigGetByName, error) {
 		return ServerConfigGetByName{Value: c.SIGNUP_ENABLED}, nil
 	case "TMDB_KEY":
 		return ServerConfigGetByName{Value: c.TMDB_KEY}, nil
+	case "TMDB_READ_ACCESS_TOKEN":
+		return ServerConfigGetByName{Value: c.TMDB_READ_ACCESS_TOKEN}, nil
 	case "PLEX_HOST":
 		return ServerConfigGetByName{Value: c.PLEX_HOST}, nil
 	case "PLEX_MACHINE_ID":
@@ -213,6 +221,8 @@ func (c *ServerConfig) UpdateConfig(k string, v any) error {
 		c.SIGNUP_ENABLED = v.(bool)
 	} else if k == "TMDB_KEY" {
 		c.TMDB_KEY = v.(string)
+	} else if k == "TMDB_READ_ACCESS_TOKEN" {
+		c.TMDB_READ_ACCESS_TOKEN = v.(string)
 	} else if k == "DEBUG" {
 		c.DEBUG = v.(bool)
 		logging.Level(c.DEBUG)

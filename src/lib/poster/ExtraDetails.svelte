@@ -43,6 +43,9 @@
 		if (type === MediaTypeE.igdbGame) {
 			return "gamepad";
 		}
+		if (type === MediaTypeE.olWork) {
+			return "book";
+		}
 		if (type === MediaTypeE.tmdbMovie) {
 			return "film";
 		}

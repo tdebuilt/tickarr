@@ -17,9 +17,9 @@
 	}
 
 	interface Props {
-		mediaType: ContentType | "game";
-		// The tmdbId for movie/tv, igdbId for games.
-		mediaId: number;
+		mediaType: ContentType;
+		// The tmdbId for movie/tv, igdbId for games, olid for books.
+		mediaId: string | number;
 	}
 
 	let { mediaType, mediaId }: Props = $props();
@@ -135,11 +135,8 @@
 		}
 
 		.thought {
-			display: -webkit-box;
-			-webkit-line-clamp: 9;
-			-webkit-box-orient: vertical;
+			@include line-clamp(9);
 			hyphens: auto;
-			overflow: hidden;
 		}
 
 		&.no-thoughts {

@@ -68,7 +68,10 @@ func (r *Router) GetShowsProgress(c *gin.Context) {
 	pairs := make([]addedtocontent.IdToTypePair, 0, len(body.Ids))
 	for _, id := range body.Ids {
 		pairs = append(pairs,
-			addedtocontent.IdToTypePair{Id: id, Type: util.SupportedMediaShow})
+			addedtocontent.IdToTypePair{
+				Id:   strconv.Itoa(id),
+				Type: util.SupportedMediaShow,
+			})
 	}
 	watchedByTmdbId := map[int]entity.Watched{}
 	if w, err := r.wp.GetWatchedItemsBySupportedMediaIds(userId, pairs); err == nil {

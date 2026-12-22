@@ -7,11 +7,17 @@
 	} from "@/lib/util/helpers";
 
 	interface Props {
-		id: number | undefined;
+		id: string | number | undefined;
 		name: string | undefined;
 		path: string | undefined;
 		role?: string | undefined;
 		zoomOnHover?: boolean;
+		/**
+		 * Solution for using OpenLibrary for cover, probably would
+		 * be good to refactor this at some point, especially when
+		 * we need to support more than two 'modes'.
+		 */
+		useOpenLibrary?: boolean;
 	}
 
 	let {
@@ -20,14 +26,25 @@
 		path,
 		role = undefined,
 		zoomOnHover = true,
+		useOpenLibrary = false,
 	}: Props = $props();
 
-	const poster = path
-		? `https://image.tmdb.org/t/p/w300_and_h450_bestv2${path}`
-		: undefined;
-	const link: `/person/${number}` | undefined = id
-		? `/person/${id}`
-		: undefined;
+	const poster = $derived.by(() => {
+		if (!id) return undefined;
+		if (useOpenLibrary) {
+			return `https://covers.openlibrary.org/a/olid/${id}-L.jpg`;
+		}
+		// No photo: keep the placeholder instead of requesting ".../undefined".
+		if (!path) return undefined;
+		return `https://image.tmdb.org/t/p/w300_and_h450_bestv2${path}`;
+	});
+	const link = $derived.by(() => {
+		if (!id) return undefined;
+		if (useOpenLibrary) {
+			return `/person?id=${id}&from=ol` as `/person`;
+		}
+		return `/person?id=${id}&from=tmdb` as `/person`;
+	});
 </script>
 
 <!-- Quick fix to ignore error, should be fixed -->
@@ -95,6 +112,8 @@
 		img {
 			width: 100%;
 			height: 100%;
+			/* For dbs with non-standard image sizes (eg: OL), this is important. */
+			object-fit: cover;
 		}
 
 		&.img-loaded .img-loader,
@@ -144,15 +163,15 @@
 				font-size: 18px;
 				color: white;
 				word-wrap: break-word;
-
-				a {
-					color: white;
-				}
 			}
 
 			h2 {
 				margin-top: auto;
 				text-shadow: 1px 1px 3px black;
+
+				a {
+					color: white;
+				}
 			}
 
 			h3 {

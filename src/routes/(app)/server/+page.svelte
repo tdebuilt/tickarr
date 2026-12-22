@@ -333,6 +333,27 @@
 						/>
 					</Setting>
 					<Setting
+						title={t("server.general.tmdbToken")}
+						desc={t("server.general.tmdbTokenDesc")}
+					>
+						<input
+							type="password"
+							placeholder={t("server.general.tmdbToken")}
+							bind:value={serverConfig.TMDB_READ_ACCESS_TOKEN}
+							onblur={() => {
+								tmdbkDisabled = true;
+								updateServerConfig(
+									"TMDB_READ_ACCESS_TOKEN",
+									serverConfig!.TMDB_READ_ACCESS_TOKEN,
+									() => {
+										tmdbkDisabled = false;
+									},
+								);
+							}}
+							disabled={tmdbkDisabled}
+						/>
+					</Setting>
+					<Setting
 						title={t("server.general.signup")}
 						desc={t("server.general.signupDesc")}
 						row

@@ -3,7 +3,7 @@ export type WatchedStatus =
 /**
  * Types of media supported by Watcharr in an overarching way.
  */
-export type SupportedMedia = "tv" | "movie" | "game";
+export type SupportedMedia = "tv" | "movie" | "game" | "book";
 export type ContentType = SupportedMedia | "tv_episode";
 export type MediaType = ContentType | "person";
 
@@ -59,10 +59,14 @@ export type Icon =
 	| "tag"
 	| "ticket"
 	| "lock-closed"
-	| "github"
+	| "git-branch"
 	| "website"
+	| "file-tray"
+	| "file-tray-full"
 	| "tmdb"
-	| "igdb";
+	| "igdb"
+	| "openlibrary"
+	| "book";
 
 export type Theme = "light" | "dark" | "system";
 
@@ -202,6 +206,7 @@ export interface Watched {
 export interface WatchedAddRequest {
 	tmdbId?: number;
 	igdbId?: number;
+	olId?: string;
 	contentType: SupportedMedia;
 	rating?: number;
 	status?: WatchedStatus;
@@ -369,6 +374,7 @@ export interface MediaIDs {
 	tvdb?: number;
 
 	igdb?: number;
+	ol?: number;
 }
 
 export enum MediaTypeE {
@@ -376,6 +382,7 @@ export enum MediaTypeE {
 	tmdbShow = "tmdb_tv",
 	tmdbPerson = "tmdb_person",
 	igdbGame = "igdb_game",
+	olWork = "ol_work",
 }
 
 export interface Media {
@@ -412,10 +419,12 @@ export interface Media {
 	 */
 	lastEpisodeToAir?: MediaEpisode;
 	nextEpisodeToAir?: MediaEpisode;
-	createdBy?: MediaPerson[];
+	createdBy?: MediaCreator[];
+	/** Books only. */
+	authors?: MediaPerson[];
 }
 
-export interface MediaPerson {
+export interface MediaCreator {
 	id: number;
 	name: string;
 	profilePath?: string;
@@ -436,13 +445,31 @@ export function getContentTypeFromMedia(m: Media): ContentType | undefined {
 			return "tv";
 		case MediaTypeE.igdbGame:
 			return "game";
+		case MediaTypeE.olWork:
+			return "book";
+	}
+	return;
+}
+
+export function getSupportedMediaFromMedia(
+	m: Media,
+): SupportedMedia | undefined {
+	switch (m.type) {
+		case MediaTypeE.tmdbMovie:
+			return "movie";
+		case MediaTypeE.tmdbShow:
+			return "tv";
+		case MediaTypeE.igdbGame:
+			return "game";
+		case MediaTypeE.olWork:
+			return "book";
 	}
 	return;
 }
 
 export interface MediaGenre {
 	// ID Is for external db id.
-	id: number;
+	id: string;
 	// Genre name.
 	name: string;
 }
@@ -477,6 +504,11 @@ export interface MediaSeason {
 	releaseDate?: string;
 }
 
+export interface MediaPerson {
+	id?: string;
+	name?: string;
+}
+
 interface PaginationParams {
 	limit?: number;
 	page?: number;
@@ -488,6 +520,7 @@ export enum SearchType {
 	show = "show",
 	person = "person",
 	game = "game",
+	book = "book",
 }
 
 export interface SearchRequest extends PaginationParams {
@@ -657,7 +690,7 @@ export interface ImportedList {
 
 	name?: string;
 	year?: number;
-	type?: "movie" | "tv" | "tv_episode" | "game";
+	type?: ContentType;
 	state?: ImportResponseType;
 	rating?: number;
 	ratingCustomDate?: Date;
@@ -717,6 +750,7 @@ export interface ServerConfig {
 	USE_EMBY: boolean;
 	SIGNUP_ENABLED: boolean;
 	TMDB_KEY?: string;
+	TMDB_READ_ACCESS_TOKEN?: string;
 	PLEX_HOST?: string;
 	PLEX_MACHINE_ID?: string;
 	SONARR?: SonarrSettings[];

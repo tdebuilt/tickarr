@@ -4,6 +4,7 @@ import (
 	"cmp"
 	"log/slog"
 	"slices"
+	"strconv"
 	"strings"
 	"time"
 
@@ -312,7 +313,7 @@ func (t *ContentDetails) AsMedia() domain.Media {
 	// Genres
 	for _, g := range t.Genres {
 		m.Genres = append(m.Genres, domain.MediaGenre{
-			ID:   uint(g.ID),
+			ID:   strconv.Itoa(g.ID),
 			Name: g.Name,
 		})
 	}
@@ -563,7 +564,7 @@ func (t *ShowDetails) AsMedia() domain.Media {
 	m.NextEpisodeToAir = t.NextEpisodeToAir.asMediaEpisode()
 	// Creators
 	for _, v := range t.CreatedBy {
-		m.CreatedBy = append(m.CreatedBy, domain.MediaPerson{
+		m.CreatedBy = append(m.CreatedBy, domain.MediaCreator{
 			ID:          v.ID,
 			Name:        v.Name,
 			ProfilePath: v.ProfilePath,

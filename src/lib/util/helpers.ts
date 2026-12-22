@@ -1,6 +1,7 @@
 import {
 	UserPermission,
 	type Icon,
+	type SupportedMedia,
 	type TMDBContentCreditsCrew,
 	type TokenClaims,
 	type WatchedStatus,
@@ -65,13 +66,15 @@ export function isTouch() {
  * statuses for example).
  *
  * @param s The watched status.
- * @param isForGame If this status is being displayed for a game or not.
+ * @param type Type of media we should make the status understandable for.
  */
-export function toUnderstandableStatus(s: WatchedStatus, isForGame: boolean) {
+export function statusToReadable(s: WatchedStatus, type: SupportedMedia) {
 	if (!s) return "";
 	let key = s.toLowerCase();
-	if (isForGame && s === "FINISHED") key = "played";
-	else if (isForGame && s === "WATCHING") key = "playing";
+	if (type === "game" && s === "FINISHED") key = "played";
+	else if (type === "game" && s === "WATCHING") key = "playing";
+	else if (type === "book" && s === "FINISHED") key = "read";
+	else if (type === "book" && s === "WATCHING") key = "reading";
 	return t(`status.${key}` as TranslationKey);
 }
 

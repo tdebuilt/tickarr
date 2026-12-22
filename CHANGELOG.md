@@ -1,3 +1,24 @@
+# Tickarr [1.1.0] - 2026-12-22
+
+Based on Watcharr 4.6.1 (upstream entries follow below).
+
+## Added
+
+- Books, via Open Library: search, book and author pages, list filter, in English and French. They live in
+  the classic interface; the mobile interface stays on shows and movies.
+- TMDB Read Access Token, in the server settings.
+- An icon marks the activities that have a note.
+
+## Changed
+
+- Classic person pages moved from `/person/<id>` to `/person?id=<id>`: old bookmarks no longer work. Mobile
+  ones (`/m/person/<id>`) are unchanged.
+
+## Fixed
+
+- Searching your own list failed to count its results.
+- Requests to Open Library name Tickarr, not Watcharr and its author.
+
 # Tickarr [1.0.2] - 2026-12-13
 
 ## Fixed
@@ -28,6 +49,47 @@ First release of Tickarr, a fork of Watcharr 4.5.1 (upstream entries follow belo
 # [Unreleased]
 
 These changes are awaiting release:
+
+# [4.6.1] - 2026-12-20T16:20:00Z
+
+## Added
+
+- Activity: Show `file-tray-full` icon alongside activities that have a note.
+
+## Fixed
+
+- TopCrewList: Fix person page link to use new route format.
+
+## Maintenance
+
+- workflows/test-pr-web: Add `svelte-check` step and use `npm ci` to install deps (instead of `i`).
+- Resolved all warning & errors from `svelte-check` output (removed unused styles and fixed some typing errors).
+
+# [4.6.0] - 2026-12-20T04:25:00Z
+
+## Added
+
+- TMDB Read Access Token support (#1168 thanks to [@roxi-afk]!)
+- Book (Work) support via OpenLibrary (#1035 thanks [@Bnyro]!).
+
+## Changed
+
+- Person: Now supports showing TMDB People OR OpenLibrary Authors. To facilitate this, the url route format has changed to use query params (so any bookmarks/saved links to people pages will break until updated).
+
+## Fixed
+
+- Searching your own list (the max results COUNT query added in v4.5.0 would fail when we had a query).
+- Statuses for games (correctly display WATCHING as PLAYING and FINISHED as PLAYED).
+
+## Maintenance
+
+- Media: Refactor `GetId()` to return a `string`.
+- addedtocontent: Refactor `AddList()` watched items loop.
+- Person: Move details (like age, etc) to new `DetailInfo` component that accepts a generic input.
+- Person: Use content `Title` component for name.
+- Person: Use `extPosterPath` for backdrop if there is no `extBackdropPath` and coverUpBadBackdrop in those cases.
+- Created `PageTopCtr` component, replaces some duplicated markup boilerplate on content pages. Currently used for Person, will be used in all content pages later.
+- ProvidersList: Make `providers[]` optional and always show `fullListLink` if we have it.
 
 # [4.5.1] - 2026-12-08T03:25:00Z
 
@@ -2047,7 +2109,9 @@ Welcome to Watcharr :popcorn:, hope it is enjoyed and improves anyone's experien
 
 <!-- Version Changelog References (newest first) -->
 
-[Unreleased]: https://github.com/sbondCo/Watcharr/compare/v4.5.1...HEAD
+[Unreleased]: https://github.com/sbondCo/Watcharr/compare/v4.6.1...HEAD
+[4.6.1]: https://github.com/sbondCo/Watcharr/compare/v4.6.0...v4.6.1
+[4.6.0]: https://github.com/sbondCo/Watcharr/compare/v4.5.1...v4.6.0
 [4.5.1]: https://github.com/sbondCo/Watcharr/compare/v4.5.0...v4.5.1
 [4.5.0]: https://github.com/sbondCo/Watcharr/compare/v4.4.0...v4.5.0
 [4.4.0]: https://github.com/sbondCo/Watcharr/compare/v4.3.0...v4.4.0
@@ -2167,3 +2231,5 @@ Welcome to Watcharr :popcorn:, hope it is enjoyed and improves anyone's experien
 [@kats1123]: https://github.com/kats1123
 [@Terence-D]: https://github.com/Terence-D
 [@Kiddo4993]: https://github.com/Kiddo4993
+[@roxi-afk]: https://github.com/roxi-afk
+[@Bnyro]: https://github.com/Bnyro

@@ -53,6 +53,12 @@
 		>
 			{t("nav.movie")}
 		</button>
+		<button
+			class:active={store.activeFilters.type.includes("book")}
+			onclick={() => filterClicked("type", "book")}
+		>
+			{t("nav.book")}
+		</button>
 		{#if store.serverFeatures?.games}
 			<button
 				class:active={store.activeFilters.type.includes("game")}
@@ -185,7 +191,6 @@
 
 		button {
 			flex: 1 1 45%;
-			padding: 8px 0;
 			/* The !important overrides the border-radius set in <Menu> on hover for all buttons. */
 			border-radius: 10px !important;
 		}

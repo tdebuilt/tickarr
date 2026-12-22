@@ -127,7 +127,11 @@
 			"Crew": "Équipe technique",
 			"Lighting": "Lumière",
 			"Creator": "Création"
-		}
+		},
+		"book": "Livre",
+		"failedBook": "Échec du chargement du livre !",
+		"authors": "Auteurs",
+		"works": "Œuvres"
 	},
 	"rating": {
 		"ratingTooltip": "Note : {rating} sur 10 (sur {votes} votes)",
@@ -156,14 +160,16 @@
 		"finished": "Terminé",
 		"played": "Terminé",
 		"hold": "En pause",
-		"dropped": "Abandonné"
+		"dropped": "Abandonné",
+		"read": "Lu",
+		"reading": "En cours"
 	},
 	"activity": {
 		"title": "Activité",
 		"empty": "Vous n'avez aucune activité !",
 		"automatedBecause": "Automatisé car {reason}",
 		"completedAutomation": "Terminé par une automatisation.",
-		"countsAsPlay": "Compte comme un visionnage.",
+		"countsAsPlay": "Compte comme un visionnage ou une lecture.",
 		"messages": {
 			"added": "Ajouté à la liste",
 			"removed": "Retiré de la liste",
@@ -206,7 +212,8 @@
 			"plexImport": "Import Plex",
 			"plexSync": "Synchro Plex",
 			"siloSync": "Synchro Silo"
-		}
+		},
+		"hasNote": "A une note."
 	},
 	"content": {
 		"unknown": "Inconnu",
@@ -232,7 +239,9 @@
 			"description": "{content} sera supprimé de votre liste principale. Les données seront perdues.",
 			"confirm": "Retirer de ma liste principale"
 		},
-		"deleteError": "La fonction de suppression n'existe plus, la suppression a échoué. Veuillez réessayer."
+		"deleteError": "La fonction de suppression n'existe plus, la suppression a échoué. Veuillez réessayer.",
+		"read": "Lecture",
+		"reads": "Lectures"
 	},
 	"common": {
 		"unknown": "Inconnu",
@@ -293,7 +302,8 @@
 		"meta": "autres",
 		"thoughts": "Avis",
 		"rated": "Noté",
-		"mySettings": "Réglages"
+		"mySettings": "Réglages",
+		"book": "LIVRE"
 	},
 	"account": {
 		"form": {
@@ -689,7 +699,8 @@
 				"movie": "film",
 				"tv": "série",
 				"game": "jeu",
-				"tv_episode": "épisode"
+				"tv_episode": "épisode",
+				"book": "livre"
 			},
 			"rating": "Note",
 			"status": "Statut",
@@ -700,7 +711,8 @@
 			"movies": "Films",
 			"shows": "Séries",
 			"games": "Jeux",
-			"people": "Personnes"
+			"people": "Personnes",
+			"books": "Livres"
 		},
 		"region": {
 			"select": "Choisir un pays",
@@ -763,7 +775,9 @@
 			"jellyfinWebhookDesc": "Activer la prise en charge du webhook Jellyfin ?",
 			"jellyfinWebhookEndpoint": "Adresse du webhook Jellyfin",
 			"jellyfinWebhookEndpointDesc": "L'adresse à donner en créant le webhook dans Jellyfin. Selon votre installation, le nom d'hôte peut devoir être adapté. Elle contient une clé secrète : ne la partagez pas !",
-			"jellyfinWebhookEndpointError": "Erreur : rechargez la page ou désactivez puis réactivez le webhook pour obtenir l'adresse !"
+			"jellyfinWebhookEndpointError": "Erreur : rechargez la page ou désactivez puis réactivez le webhook pour obtenir l'adresse !",
+			"tmdbToken": "Jeton de lecture TMDB",
+			"tmdbTokenDesc": "Fournir son propre jeton de lecture TMDB (Bearer v4). S'il est renseigné, il remplace la clé API."
 		},
 		"services": {
 			"title": "Services",

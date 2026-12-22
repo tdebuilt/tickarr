@@ -20,8 +20,8 @@
 			<strong>{pretty}</strong>
 			{#if error instanceof Error && error.message}
 				<p>{error.message}</p>
-				{#if error instanceof ReqerError && (error.body as { error?: string } | undefined)?.error}
-					<p>{(error.body as { error: string }).error}</p>
+				{#if error instanceof ReqerError && error.hasErrorInBody()}
+					<p>{error.body.error}</p>
 				{/if}
 			{:else if typeof error == "string"}
 				<p>{error}</p>

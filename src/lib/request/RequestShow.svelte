@@ -32,6 +32,7 @@
 	let servarrs: SonarrSettingsPublicResponseResult[] | undefined = $state();
 	let selectedServarrIndex: number = $state(0);
 	let selectedServerCfg: SonarrTestResponse | undefined = $state();
+	// svelte-ignore state_referenced_locally
 	let seasonItems: ListBoxItem[] = $state(
 		content.seasons
 			? content.seasons.flatMap((s) => {
@@ -226,7 +227,10 @@
 	<div class="req-ctr">
 		{#if servarrs}
 			<div class="seasons-list">
-				<ListBox bind:options={seasonItems} allCheckBox={t("misc.request.allSeasons")} />
+				<ListBox
+					bind:options={seasonItems}
+					allCheckBox={t("misc.request.allSeasons")}
+				/>
 			</div>
 
 			{#if servarrs?.length > 1}

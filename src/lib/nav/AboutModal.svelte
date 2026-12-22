@@ -22,7 +22,7 @@
 					target="_blank"
 					title="Github"
 				>
-					<Icon i="github" wh={60} />
+					<Icon i="git-branch" wh={60} />
 					{t("account.about.sourceCodeLine1")}<br />
 					{t("account.about.sourceCodeLine2")}
 				</a>
@@ -43,6 +43,9 @@
 				</a>
 				<a href="https://www.igdb.com/" target="_blank" title="IGDB">
 					<Icon i="igdb" wh={60} />
+				</a>
+				<a href="https://openlibrary.org/" target="_blank" title="OpenLibrary">
+					<Icon i="openlibrary" wh={60} />
 				</a>
 			</div>
 			<h5 class="norm">

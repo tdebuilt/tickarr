@@ -3,7 +3,7 @@
 	import { store } from "@/store.svelte";
 	import { t } from "@/lib/i18n";
 
-	type FilterType = "movie" | "show" | "game" | "person";
+	type FilterType = "movie" | "show" | "game" | "person" | "book";
 
 	interface Props {
 		active?: string;
@@ -20,14 +20,24 @@
 		data-active={active === "movie"}
 		onclick={() => onChange("movie")}
 	>
-		<Icon i="film" wh={20} /> {t("misc.mediaType.movies")}
+		<Icon i="film" wh={20} />
+		{t("misc.mediaType.movies")}
 	</button>
 	<button
 		class="plain"
 		data-active={active === "show"}
 		onclick={() => onChange("show")}
 	>
-		<Icon i="tv" wh={20} /> {t("misc.mediaType.shows")}
+		<Icon i="tv" wh={20} />
+		{t("misc.mediaType.shows")}
+	</button>
+	<button
+		class="plain"
+		data-active={active === "book"}
+		onclick={() => onChange("book")}
+	>
+		<Icon i="book" wh={20} />
+		{t("misc.mediaType.books")}
 	</button>
 	{#if store.serverFeatures?.games}
 		<button
@@ -35,7 +45,8 @@
 			data-active={active === "game"}
 			onclick={() => onChange("game")}
 		>
-			<Icon i="gamepad" wh={20} /> {t("misc.mediaType.games")}
+			<Icon i="gamepad" wh={20} />
+			{t("misc.mediaType.games")}
 		</button>
 	{/if}
 	<button
@@ -43,7 +54,8 @@
 		data-active={active === "person"}
 		onclick={() => onChange("person")}
 	>
-		<Icon i="people-nocircle" wh={20} /> {t("misc.mediaType.people")}
+		<Icon i="people-nocircle" wh={20} />
+		{t("misc.mediaType.people")}
 	</button>
 </div>
 
